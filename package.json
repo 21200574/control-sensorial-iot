@@ -1,0 +1,11 @@
+{
+  "name": "practica-5-2-sensores-iot",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Control Sensorial IoT: giroscopio y acelerómetro del teléfono. Sin dependencias de compilación.",
+  "scripts": {
+    "test": "node --test tests/orientation-engine.test.mjs tests/shake-engine.test.mjs tests/command-controller.test.mjs tests/api-client.test.mjs",
+    "start": "python -m http.server 8080"
+  }
+}
