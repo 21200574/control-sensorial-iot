@@ -18,7 +18,7 @@ export const CONFIG = {
   // Orientación relativa a la neutral (valores iniciales de la práctica, ajustables en la interfaz).
   ORIENTACION: {
     zonaOrugas: 10,          // grados de beta/gamma para avanzar, retroceder o girar orugas
-    zonaCabina: 15,          // grados de alpha para girar la cabina
+    zonaCabina: 10,          // grados de alpha para girar la cabina (la práctica sugiere 15; se bajó para que sea más fácil)
     histeresis: 4,           // grados que se restan al umbral para conservar el movimiento activo
     signoBeta: 1,            // 1 = inclinar hacia delante (beta disminuye) es AVANZAR; -1 lo invierte
     signoGamma: 1,           // 1 = inclinar a la derecha (gamma aumenta) es girar a la derecha
@@ -27,12 +27,12 @@ export const CONFIG = {
 
   // Sacudida vertical (eje vertical del mundo).
   SACUDIDA: {
-    umbral: 5,               // m/s² de la primera fase
-    umbralFrenado: 3,        // m/s² en sentido contrario para confirmar el frenado
-    ventanaMinMs: 100,       // el frenado debe llegar entre 100…
-    ventanaMaxMs: 300,       // …y 300 ms después del inicio
+    umbral: 4,               // m/s² de la primera fase (la práctica sugiere 5; más bajo = sacudida más suave)
+    umbralFrenado: 2.5,      // m/s² en sentido contrario para confirmar el frenado
+    ventanaMinMs: 80,        // el frenado debe llegar entre 80…
+    ventanaMaxMs: 400,       // …y 400 ms después del inicio (ventana más amplia que 100–300)
     bloqueoMs: 800,          // después de una sacudida no se reconoce otra
-    pulsoMs: 500,            // pulso simulado: la pala se mueve 500 ms y luego DETENER
+    pulsoMs: 1000,           // pulso: la pala se mueve 1 s y luego DETENER
     filtro: 0.5,             // suavizado de la aceleración vertical
     maxErrorGravedad: 1.5,   // m/s²: validación de la gravedad estimada (si falla, sacudidas desactivadas)
   },

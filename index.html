@@ -104,6 +104,14 @@
           <span class="sub">Suelta para detener</span>
         </button>
         <p id="ayuda-mantener" class="nota">Mantén presionado con el pulgar mientras inclinas, rotas o sacudes el teléfono. Al soltar se detiene. Con teclado: mantén Espacio.</p>
+        <h3 class="sub-t">Cabina y pala · mantener presionado</h3>
+        <div class="cruceta" role="group" aria-label="Cabina y pala con botones">
+          <button class="key hold" type="button" data-mantener="pala_subir" style="grid-area:arr"><span>Pala ↑</span></button>
+          <button class="key hold" type="button" data-mantener="cabina_izquierda" style="grid-area:izq"><span>↺ Cabina</span></button>
+          <button class="key hold" type="button" data-mantener="cabina_derecha" style="grid-area:der"><span>Cabina ↻</span></button>
+          <button class="key hold" type="button" data-mantener="pala_bajar" style="grid-area:aba"><span>Pala ↓</span></button>
+        </div>
+        <p class="nota">Alternativa sencilla a rotar o sacudir el teléfono: se mueve mientras lo mantienes y se detiene al soltar.</p>
         <h3 class="sub-t">Mecanismos restantes</h3>
         <div class="fila-btn tres">
           <button class="key" type="button" data-accion="luz"><span>💡 Luz</span></button>
@@ -129,10 +137,10 @@
             <tr><th scope="row">↙ Inclinar hacia atrás</th><td>Retroceder</td><td>beta</td></tr>
             <tr><th scope="row">⬅ Inclinar a la izquierda</th><td>Girar orugas a la izquierda</td><td>gamma</td></tr>
             <tr><th scope="row">➡ Inclinar a la derecha</th><td>Girar orugas a la derecha</td><td>gamma</td></tr>
-            <tr><th scope="row">↺ Rotar a la izquierda (horizontal)</th><td>Girar cabina a la izquierda</td><td>alpha</td></tr>
-            <tr><th scope="row">↻ Rotar a la derecha (horizontal)</th><td>Girar cabina a la derecha</td><td>alpha</td></tr>
-            <tr><th scope="row">⇡ Sacudir hacia arriba</th><td>Subir la pala (pulso de 0.5 s)</td><td>acelerómetro</td></tr>
-            <tr><th scope="row">⇣ Sacudir hacia abajo</th><td>Bajar la pala (pulso de 0.5 s)</td><td>acelerómetro</td></tr>
+            <tr><th scope="row">↺ Girar el teléfono a la izquierda, como un volante acostado</th><td>Girar cabina a la izquierda<br><small>o botón «↺ Cabina»</small></td><td>alpha</td></tr>
+            <tr><th scope="row">↻ Girar el teléfono a la derecha</th><td>Girar cabina a la derecha<br><small>o botón «Cabina ↻»</small></td><td>alpha</td></tr>
+            <tr><th scope="row">⇡ Subir el teléfono de golpe</th><td>Subir la pala (1 s)<br><small>o botón «Pala ↑»</small></td><td>acelerómetro</td></tr>
+            <tr><th scope="row">⇣ Bajar el teléfono de golpe</th><td>Bajar la pala (1 s)<br><small>o botón «Pala ↓»</small></td><td>acelerómetro</td></tr>
             <tr><th scope="row">▢ Volver a la posición neutral</th><td>Detener</td><td>—</td></tr>
           </tbody>
         </table>

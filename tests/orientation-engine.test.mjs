@@ -24,9 +24,9 @@ test('calibración: promedia alpha cruzando 0° y rechaza movimiento o datos nul
   assert.equal(calibrar([]), null);
 });
 
-test('neutral y zona muerta (10° orugas, 15° cabina)', () => {
+test('neutral y zona muerta (10° orugas, 10° cabina)', () => {
   assert.equal(cl({ alpha: 0, beta: 40, gamma: 0 }), null);
-  assert.equal(cl({ alpha: 12, beta: 33, gamma: 8 }), null);
+  assert.equal(cl({ alpha: 8, beta: 33, gamma: 8 }), null);
 });
 
 test('inclinar delante/atrás = AVANZAR/RETROCEDER (beta)', () => {
@@ -44,7 +44,7 @@ test('rotar en horizontal = cabina (alpha), también cruzando 0°', () => {
   assert.equal(cl({ alpha: 340, beta: 40, gamma: 0 }), 'cabina_derecha');
   const n = { alpha: 355, beta: 40, gamma: 0 };
   assert.equal(cl({ alpha: 12, beta: 40, gamma: 0 }, null, n), 'cabina_izquierda');   // 355° → 12° = +17°
-  assert.equal(cl({ alpha: 5, beta: 40, gamma: 0 }, null, n), null);                  // +10° < 15°
+  assert.equal(cl({ alpha: 2, beta: 40, gamma: 0 }, null, n), null);                  // +7° < 10°
 });
 
 test('histéresis: conserva el movimiento entre el umbral de salida y el de entrada', () => {

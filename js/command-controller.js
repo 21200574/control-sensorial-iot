@@ -31,6 +31,7 @@ export function crearControlador({
   let neutralDesde = null;
   let enVuelo = 0, gen = 0, cola = [], deteniendo = false;
   let pulso = null;                  // temporizador del pulso de la pala
+  let manual = null;                 // botón táctil mantenido (cabina/pala) o null
 
   const real = () => estado === ESTADOS.ARMADO || estado === ESTADOS.ENVIANDO;
   const procesando = () => estado === ESTADOS.LOCAL || real();
@@ -99,7 +100,7 @@ export function crearControlador({
 
   // ------------------------------------------------------------ armado y fallas
   function reiniciarSesion() {
-    gen++; cola = []; limpiarPulso(); activo = null;
+    gen++; cola = []; limpiarPulso(); activo = null; manual = null;
     candidato = { clave: null, desde: 0 }; invalidoDesde = null;
     requiereNeutral = true; neutralDesde = null;
   }
@@ -166,6 +167,7 @@ export function crearControlador({
   // muestra = { t, valido, orientacion: clave | null | 'conflicto' | 'invalido', sacudida: { evento, enCurso } }
   function actualizar({ t, valido, orientacion, sacudida: s = {} }) {
     if (!procesando()) return;
+    if (manual) return;                                       // manda el botón táctil mantenido
     const { estableMs, perdidaMs } = config.CONTROL;
 
     // 1) Datos inválidos o atrasados
@@ -222,8 +224,25 @@ export function crearControlador({
     }
   }
 
+  // Botones de «mantener presionado» (cabina y pala): mueven mientras se presionan, sin depender
+  // de los sensores. Se llama después de armar (o iniciar local) desde la app.
+  function iniciarManual(clave) {
+    if (!procesando()) return false;
+    limpiarPulso();
+    manual = clave; candidato = { clave: null, desde: 0 };
+    ordenar(clave, 'botón mantenido');
+    return true;
+  }
+  // Al soltar el botón cuando la habilitación de sensores sigue presionada: DETENER y exigir neutral.
+  function finManual() {
+    if (!manual) return;
+    manual = null;
+    detener('botón soltado');
+  }
+
   return {
+    iniciarManual, finManual,
     actualizar, detener, desarmar, fallar, reiniciar, armar, iniciarLocal, accion,
-    obtener: () => ({ estado, activo, candidato: candidato.clave, requiereNeutral, enVuelo }),
+    obtener: () => ({ estado, activo, candidato: candidato.clave, requiereNeutral, enVuelo, manual }),
   };
 }

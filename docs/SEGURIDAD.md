@@ -9,4 +9,4 @@
 - [x] Las lecturas de los sensores se procesan en el teléfono; solo se envían comandos.
 - [x] Mensajes remotos con `textContent`; identificadores tomados del catálogo real.
 - [x] El simulador de escritorio solo funciona en modo local y está identificado.
-- [ ] El watchdog y la temporización de motores deben garantizarse en el dispositivo (el pulso de 500 ms aquí es simulado): **no se promete detención física**.
+- [ ] El watchdog y la temporización de motores deben garantizarse en el dispositivo (el pulso de 1 s aquí es simulado): **no se promete detención física**.

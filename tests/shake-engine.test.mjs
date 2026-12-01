@@ -26,16 +26,20 @@ test('el frenado NO cuenta como otra orden (bloqueo 800 ms)', () => {
   assert.equal(ev.length, 1);
 });
 
-test('sin frenado dentro de 300 ms no es sacudida', () => {
+test('sin frenado dentro de la ventana (400 ms) no es sacudida', () => {
   assert.deepEqual(correr([[100, 0], [500, 8], [100, -6], [600, 0]]), []);
 });
 
-test('frenado demasiado rápido (<100 ms) se descarta como ruido', () => {
+test('frenado demasiado rápido (<80 ms) se descarta como ruido', () => {
   assert.deepEqual(correr([[100, 0], [40, 8], [40, -8], [600, 0]]), []);
 });
 
 test('movimientos cotidianos bajo el umbral no disparan nada', () => {
-  assert.deepEqual(correr([[200, 2], [200, -3], [200, 4], [200, -4]]), []);
+  assert.deepEqual(correr([[200, 2], [200, -3], [200, 3.5], [200, -3.5]]), []);
+});
+
+test('una sacudida suave (4.5 m/s²) también se reconoce', () => {
+  assert.deepEqual(correr([[100, 0], [140, 4.5], [80, -3], [400, 0]]).map(x => x[0]), ['arriba']);
 });
 
 test('dos sacudidas separadas por más del bloqueo se reconocen las dos', () => {

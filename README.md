@@ -19,7 +19,7 @@ practica-5-2-sensores-iot/
 │   ├── api-client.js         Fetch/REST centralizado (timeout, errores, catálogo, luz/silencio/demo)
 │   ├── ws-client.js          WSS con reconexión de espera creciente y límite
 │   └── ui.js                 único módulo que toca el DOM (textContent)
-├── tests/                    38 pruebas con muestras sintéticas (node --test)
+├── tests/                    41 pruebas con muestras sintéticas (node --test)
 └── docs/                     CONTRATOS · GESTOS · PRUEBAS · SEGURIDAD · INTEGRACION_CONTROL
 ```
 SOLID: cada módulo tiene una responsabilidad (SRP); los motores reciben la configuración y los umbrales sin cambiar su código (OCP); el controlador depende de un `enviar()` inyectado, no del cliente REST (DIP).
@@ -44,7 +44,7 @@ Teléfono usado: _______ · Navegador: _______ · Permisos: _______
 ## Ejecutar
 - **Interfaz en la computadora**: Live Server o `python -m http.server 8080` y abre `http://localhost:8080`. Sin sensores, abre «Simulador de escritorio» (solo modo local, claramente identificado).
 - **Sensores reales**: abre la URL **HTTPS de GitHub Pages en el teléfono** (los sensores no funcionan en `http://`).
-- **Pruebas**: `npm test` (38 pruebas).
+- **Pruebas**: `npm test` (41 pruebas).
 
 ## Uso
 1. **Iniciar sesión** (administrador o cliente). Se carga el catálogo real y se conecta el WSS.
@@ -54,7 +54,7 @@ Teléfono usado: _______ · Navegador: _______ · Permisos: _______
 5. Cambia a **Envío real** para mandar los comandos. **DETENER** (o `Esc`) tiene prioridad siempre.
 
 ## Movimientos (detalle en `docs/GESTOS.md`)
-Inclinar delante/atrás = avanzar/retroceder · inclinar a los lados = girar orugas · rotar en horizontal = girar cabina · sacudir arriba/abajo = subir/bajar pala (pulso de 0.5 s) · neutral = detener. Botones táctiles: luz, silencio y demo.
+Inclinar delante/atrás = avanzar/retroceder · inclinar a los lados = girar orugas · girar el teléfono como volante acostado = girar cabina · subir/bajar el teléfono de golpe = subir/bajar pala (1 s) · neutral = detener. Alternativa sencilla: botones de mantener presionado para cabina y pala. Botones táctiles: luz, silencio y demo.
 
 ## Publicar en GitHub Pages
 1. Sube el proyecto a un repositorio nuevo (ver comandos en el chat o abajo).
@@ -69,5 +69,5 @@ Ver `docs/SEGURIDAD.md`. Un evento WSS indica que la API registró y difundió l
 Ver `docs/INTEGRACION_CONTROL.md`.
 
 ## Qué se verificó y qué falta
-- Verificado aquí: 38 pruebas automáticas y un recorrido en navegador con el simulador (avanzar, neutral, cabina, orugas, conflicto, sacudida con pulso y DETENER, soltar la habilitación) sin errores de JavaScript; interfaz revisada en escritorio y móvil.
+- Verificado aquí: 41 pruebas automáticas y un recorrido en navegador con el simulador (avanzar, neutral, cabina, orugas, conflicto, sacudida con pulso y DETENER, soltar la habilitación) sin errores de JavaScript; interfaz revisada en escritorio y móvil.
 - **Pendiente de verificar por ti** con el teléfono real: signos de los ejes, sensibilidad de las sacudidas, permisos, REST/WSS contra AWS con Postman y la publicación en GitHub Pages.

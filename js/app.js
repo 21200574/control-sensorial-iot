@@ -34,7 +34,10 @@ const controlador = crearControlador({
   onEstado: s => {
     ui.estadoControlador(s, etiqueta);
     $('btn-rearme').hidden = s.estado !== ESTADOS.ERROR;
-    if (s.estado === ESTADOS.ERROR || s.estado === ESTADOS.DESARMADO) { ui.presionado(false); ui.marcar('sw-sim-mantener', false); }
+    if (s.estado === ESTADOS.ERROR || s.estado === ESTADOS.DESARMADO) {
+      ui.presionado(false); ui.marcar('sw-sim-mantener', false);
+      if (botonManual) { botonManual.btn.dataset.presionado = 'false'; botonManual = null; }
+    }
   },
   onComando: c => {
     const n = etiqueta(c.clave);
@@ -207,9 +210,38 @@ boton.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter'
 boton.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') soltar(); });
 boton.addEventListener('blur', soltar);
 
+// ---------------------------------------------------------------- botones mantenidos (cabina y pala)
+// Alternativa sencilla a rotar y sacudir: mientras se presiona, se mueve; al soltar, DETENER.
+let botonManual = null;
+function iniciarManual(btn) {
+  if (botonManual) return;
+  const st = controlador.obtener().estado;
+  if (st === ESTADOS.ERROR) return ui.log('Rearma primero.', 'aviso');
+  if (modo === 'real' && !condicionesReal(true)) return ui.log('El envío real no está disponible (revisa sesión, WSS y API).', 'aviso');
+  const yaHabilitado = [ESTADOS.LOCAL, ESTADOS.ARMADO, ESTADOS.ENVIANDO].includes(st);
+  if (!yaHabilitado) { if (modo === 'real') controlador.armar(); else controlador.iniciarLocal(); }
+  botonManual = { btn, habilitoSolo: !yaHabilitado };
+  btn.dataset.presionado = 'true';
+  controlador.iniciarManual(btn.dataset.mantener);
+}
+function soltarManual() {
+  if (!botonManual) return;
+  const { btn, habilitoSolo } = botonManual;
+  botonManual = null; btn.dataset.presionado = 'false';
+  if (habilitoSolo) controlador.desarmar('botón soltado'); else controlador.finManual();
+}
+for (const b of document.querySelectorAll('[data-mantener]')) {
+  b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture?.(e.pointerId); iniciarManual(b); });
+  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(ev, soltarManual);
+  b.addEventListener('contextmenu', e => e.preventDefault());
+  b.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); iniciarManual(b); } });
+  b.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') soltarManual(); });
+  b.addEventListener('blur', soltarManual);
+}
+
 // ---------------------------------------------------------------- modo local / envío real
-function condicionesReal() {
-  return !simulador && sensoresOk && api.hayToken() && wsEstado === 'en_linea' && apiOk
+function condicionesReal(sinSensores = false) {
+  return !simulador && (sensoresOk || sinSensores) && api.hayToken() && wsEstado === 'en_linea' && apiOk
     && Boolean(catalogo) && !catalogo.faltan.includes('detener');
 }
 

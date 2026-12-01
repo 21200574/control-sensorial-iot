@@ -74,12 +74,12 @@ test('conflicto = DETENER una sola vez', async () => {
   assert.deepEqual(k.enviados, ['adelante', 'detener']);
 });
 
-test('sacudida: DETENER del movimiento, pulso de pala y DETENER a los 500 ms; luego exige neutral', async () => {
+test('sacudida: DETENER del movimiento, pulso de pala y DETENER al segundo; luego exige neutral', async () => {
   const k = armar();
   await k.mantener(null, 300); await k.mantener('adelante', 400);
   await k.sacudir('arriba');
   assert.deepEqual(k.enviados, ['adelante', 'detener', 'pala_subir']);
-  assert.equal(k.timers[0].ms, 500);
+  assert.equal(k.timers[0].ms, 1000);
   await k.correrTimers();
   assert.deepEqual(k.enviados, ['adelante', 'detener', 'pala_subir', 'detener']);
   await k.mantener('adelante', 1000);                            // sigue inclinado: no reanuda
@@ -135,4 +135,28 @@ test('botones táctiles: luz se envía aunque no se mantenga la habilitación', 
   const k = armar(); k.c.desarmar('suelta');
   await k.c.accion('luz', { simulado: false });
   assert.deepEqual(k.enviados, ['luz']);
+});
+
+test('botón mantenido: mueve mientras se presiona y no depende de los sensores', async () => {
+  const k = armar();
+  k.c.iniciarManual('cabina_izquierda'); await flush();
+  assert.deepEqual(k.enviados, ['cabina_izquierda']);
+  await k.mantener('adelante', 1000);                                 // el teléfono se mueve: se ignora
+  for (let i = 0; i < 12; i++) { k.c.actualizar({ t: 90000 + i * 20, valido: false, orientacion: 'invalido' }); await flush(); }
+  assert.deepEqual(k.enviados, ['cabina_izquierda']);
+  assert.equal(k.c.obtener().estado, ESTADOS.ARMADO);
+  k.c.desarmar('botón soltado'); await flush();                     // soltar = DETENER
+  assert.deepEqual(k.enviados, ['cabina_izquierda', 'detener']);
+});
+
+test('botón mantenido con la habilitación de sensores presionada: al soltar DETENER y exige neutral', async () => {
+  const k = armar();
+  await k.mantener(null, 300); await k.mantener('adelante', 400);
+  k.c.iniciarManual('pala_subir'); await flush();
+  assert.deepEqual(k.enviados, ['adelante', 'detener', 'pala_subir']);
+  k.c.finManual(); await flush();
+  assert.equal(k.enviados.at(-1), 'detener');
+  await k.mantener('adelante', 800);
+  assert.equal(k.enviados.at(-1), 'detener', 'no reanuda sin volver a neutral');
+  assert.equal(k.c.obtener().estado, ESTADOS.ARMADO);
 });
