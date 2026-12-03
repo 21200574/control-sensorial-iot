@@ -53,6 +53,32 @@ export const CONFIG = {
   },
   UNA_VEZ: ['luz', 'silencio', 'demo'],
   INICIAL: { luz: true, silencio: false },   // igual que CONTROL: luz encendida, sonido activo
+
+  // Control por voz con IA (servicio auxiliar en EC2, separado de las 21 APIs).
+  IA: {
+    BASE: 'https://iot.leonardoalvarezperez.com',   // mismo dominio; el proxy envía /voice/* al puerto 8001
+    RUTA: '/voice/interpret',
+    SALUD: '/voice/salud',
+    TIMEOUT_MS: 25000,
+    MAX_MS: 8000,            // duración máxima de la grabación
+    VIGENCIA_MS: 20000,      // una propuesta sin confirmar vence a los 20 s
+    DUR_MIN: 500,            // pulso simulado permitido para movimientos
+    DUR_MAX: 1000,
+    SALUD_CADA_MS: 30000,
+    PROVEEDORES: [
+      { id: 'gemini', nombre: 'Google Gemini (audio directo)' },
+      { id: 'groq', nombre: 'Groq (Whisper + chat)' },
+      { id: 'reglas', nombre: 'Prueba sin IA (solo texto)' },
+    ],
+  },
+};
+
+// Lo que hace físicamente cada código en esta excavadora (para mostrar la propuesta de la IA).
+export const ACCION_CODIGO = {
+  AVANZAR: 'Avanzar', RETROCEDER: 'Retroceder', GIRAR_IZQUIERDA: 'Girar orugas a la izquierda', GIRAR_DERECHA: 'Girar orugas a la derecha',
+  SUBIR_BRAZO: 'Subir la pala', BAJAR_BRAZO: 'Bajar la pala', CERRAR_PALA: 'Girar cabina a la izquierda', ABRIR_PALA: 'Girar cabina a la derecha',
+  LUZ_ENCENDER: 'Encender la luz', LUZ_APAGAR: 'Apagar la luz', SILENCIO_ACTIVAR: 'Silenciar', SILENCIO_DESACTIVAR: 'Activar el sonido',
+  DETENER: 'Detener',
 };
 
 // Clave de acción -> nombres aceptados del catálogo real (sin acentos, minúsculas, «_» = espacio).

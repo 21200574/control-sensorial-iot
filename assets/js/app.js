@@ -7,6 +7,8 @@ import { crearControlador, ESTADOS } from './command-controller.js';
 import * as api from './api-client.js';
 import { crearWs, resumirEvento } from './ws-client.js';
 import * as ui from './ui.js';
+import { bus, contexto } from './compartido.js';
+import { iniciarNav } from './nav.js';
 
 const $ = id => document.getElementById(id);
 const cfg = structuredClone(CONFIG);          // los ajustes de la interfaz cambian esta copia
@@ -245,7 +247,7 @@ function condicionesReal(sinSensores = false) {
     && Boolean(catalogo) && !catalogo.faltan.includes('detener');
 }
 
-for (const b of document.querySelectorAll('[data-modo]')) b.addEventListener('click', () => {
+for (const b of document.querySelectorAll('button[data-modo]')) b.addEventListener('click', () => {
   const nuevo = b.dataset.modo;
   if (nuevo === modo) return;
   if (nuevo === 'real') {
@@ -274,7 +276,7 @@ function detenerYa() {
   }
 }
 $('btn-detener').addEventListener('click', detenerYa);
-document.addEventListener('keydown', e => { if (e.key === 'Escape') detenerYa(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && contexto.pagina === 'sensorial') detenerYa(); });
 $('btn-rearme').addEventListener('click', () => { controlador.reiniciar(); forzarLocal('rearme'); ui.log('Rearmado manual: estado DESARMADO.', 'aviso'); });
 
 // ---------------------------------------------------------------- botones táctiles
@@ -292,13 +294,14 @@ window.addEventListener('orientationchange', () => controlador.desarmar('cambio 
 // ---------------------------------------------------------------- sesión, catálogo, WSS y salud
 const ws = crearWs({
   onEstado: e => {
-    wsEstado = e;
+    wsEstado = e; contexto.wsEstado = e; bus.emit('ws-estado', e);
     ui.chip('p-wss', e === 'en_linea' ? 'ok' : e === 'conectando' || e === 'reconectando' ? 'aviso' : 'mal',
       ({ en_linea: 'En línea', conectando: 'Conectando…', reconectando: 'Reconectando…', desconectado: 'Desconectado', rechazado: 'Rechazado' })[e] ?? e);
     if (e !== 'en_linea') { if (esReal()) controlador.fallar('WSS no disponible'); forzarLocal('WSS no disponible'); }
     ui.log(`WSS: ${e}`, e === 'en_linea' ? 'ok' : 'aviso');
   },
   onEvento: m => {
+    bus.emit('ws-evento', m);
     if (m.tipo === 'estado_inicial') return ui.log('WSS: estado inicial recibido');
     const r = resumirEvento(m);
     if (r.id_vehiculo !== null && r.id_vehiculo !== cfg.VEHICLE_ID) return;
@@ -328,6 +331,8 @@ async function abrirSesion(promesa) {
     ui.accesorios(cfg.INICIAL);
     ui.log(`Catálogo real: ${Object.entries(catalogo.ids).map(([k, v]) => `${k}=${v.id_comando}`).join(', ')}`, 'ok');
     if (catalogo.faltan.length) ui.log(`Faltan en el catálogo: ${catalogo.faltan.join(', ')}.`, 'aviso');
+    contexto.token = api.getToken; contexto.catalogo = catalogo; contexto.enviar = enviarComando;
+    bus.emit('sesion', r.usuario);
     ws.iniciar(api.getToken());
   } catch (e) {
     api.setToken(''); ui.log(`Acceso: ${e.message}`, 'mal'); $('sesion-error').textContent = e.message;
@@ -342,11 +347,12 @@ $('btn-salir').addEventListener('click', async () => {
   controlador.desarmar('sesión cerrada'); forzarLocal('sesión cerrada'); ws.detener();
   try { await api.cerrarSesion(); } catch { /* el token caduca solo */ }
   api.setToken(''); catalogo = null; enviarComando = null; ui.sesion(null); ui.log('Sesión cerrada.', 'aviso');
+  contexto.catalogo = null; contexto.enviar = null; bus.emit('sesion', null);
 });
 
 async function salud() {
-  try { await api.ping(cfg.HEALTH_PATH); apiOk = true; ui.chip('p-api', 'ok', 'Disponible'); }
-  catch { apiOk = false; ui.chip('p-api', 'mal', 'No disponible'); if (esReal()) controlador.fallar('API no disponible'); }
+  try { await api.ping(cfg.HEALTH_PATH); apiOk = true; contexto.apiOk = true; ui.chip('p-api', 'ok', 'Disponible'); }
+  catch { apiOk = false; contexto.apiOk = false; ui.chip('p-api', 'mal', 'No disponible'); if (esReal()) controlador.fallar('API no disponible'); }
   if (!apiOk || !cfg.DB_HEALTH_PATH) return ui.chip('p-rds', 'inactivo', 'Sin verificar');
   try { await api.ping(cfg.DB_HEALTH_PATH); ui.chip('p-rds', 'ok', 'Disponible'); }
   catch (e) { ui.chip('p-rds', e.status === 404 ? 'inactivo' : 'mal', e.status === 404 ? 'Sin verificar' : 'No disponible'); }
@@ -418,6 +424,12 @@ for (const [id, clave] of [['inv-beta', 'signoBeta'], ['inv-gamma', 'signoGamma'
   $(id).addEventListener('change', e => { cfg.ORIENTACION[clave] = e.target.checked ? -1 : 1; ui.log(`Signo ${clave}: ${cfg.ORIENTACION[clave]}`); });
 }
 
+// ---------------------------------------------------------------- páginas (Sensorial | IA)
+// Fuente de control exclusiva: al salir de la página sensorial se desarma (STOP) y vuelve a modo local.
+bus.on('pagina', pagina => {
+  if (pagina !== 'sensorial') { controlador.desarmar('cambio de página'); forzarLocal('cambio de página'); ui.presionado(false); }
+});
+
 // ---------------------------------------------------------------- arranque
 ui.estadoControlador({ estado: ESTADOS.DESARMADO, activo: null, requiereNeutral: true }, etiqueta);
 ui.chip('p-sensores', 'inactivo', 'Inactivos');
@@ -431,3 +443,6 @@ const tactil = matchMedia('(pointer: coarse)').matches;
 if (problema || !tactil) $('simulador').open = true;
 if (problema) ui.log(`${problema} Puedes usar el simulador de escritorio en modo local.`, 'aviso');
 ui.log('Aplicación lista. Inicia desarmada y en modo local. Las lecturas no salen del teléfono.');
+
+iniciarNav();
+import('./ia/voz-app.js').catch(e => ui.log(`No se pudo cargar la página de voz: ${e.message}`, 'mal'));

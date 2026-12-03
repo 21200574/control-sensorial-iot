@@ -1,26 +1,29 @@
-# Control Sensorial IoT
+# Control Sensorial IoT · Sensorial y Voz con IA
 
-Control de la excavadora IoT con el **giroscopio y el acelerómetro del teléfono** (entregable de la práctica 5.2, electrónica sensorial para IoT). Interpreta inclinaciones, rotaciones y sacudidas con `DeviceOrientationEvent` y `DeviceMotionEvent`, y envía los comandos reales a la API existente en AWS (FastAPI + RDS MySQL), verificando cada orden por WebSocket. Aplicación independiente: **no modifica CONTROL, la 5.1, el backend ni la base de datos, y no conecta el vehículo físico.**
+Control de la excavadora IoT con dos páginas, como Control IoT: **Sensorial** (giroscopio y acelerómetro, práctica 5.2) y **Voz · IA** (órdenes de voz en lenguaje natural interpretadas con Gemini o Groq, práctica 5.3). Se cambia de página con las pestañas de arriba; al cambiar, la página que se deja se detiene (STOP) y vuelve a modo local. Interpreta inclinaciones, rotaciones y sacudidas con `DeviceOrientationEvent` y `DeviceMotionEvent`, y envía los comandos reales a la API existente en AWS (FastAPI + RDS MySQL), verificando cada orden por WebSocket. Aplicación independiente: **no modifica CONTROL, la 5.1, el backend ni la base de datos, y no conecta el vehículo físico.**
 
 - Repositorio: _(pega aquí la URL de GitHub)_ · Publicación: _(pega aquí la URL de GitHub Pages)_
 
 ## Estructura
 ```
 practica-5-2-sensores-iot/
-├── index.html · .nojekyll · assets/favicon.svg
-├── css/styles.css
-├── js/
-│   ├── app.js                orquestación: sensores → motores → controlador → REST/WSS → UI
-│   ├── config.js             URL, umbrales, mapeo a comandos reales (sin secretos)
-│   ├── sensor-manager.js     permisos (requestPermission), listeners, marcas de tiempo, datos atrasados
-│   ├── orientation-engine.js PURO: calibración neutral, alpha circular, filtro, zona muerta, histéresis
-│   ├── shake-engine.js       PURO: eje vertical del mundo, gravedad estimada, impulso + frenado, bloqueo
-│   ├── command-controller.js estados, habilitación mantenida, estabilidad, arbitraje, STOP, pulso
-│   ├── api-client.js         Fetch/REST centralizado (timeout, errores, catálogo, luz/silencio/demo)
-│   ├── ws-client.js          WSS con reconexión de espera creciente y límite
-│   └── ui.js                 único módulo que toca el DOM (textContent)
-├── tests/                    41 pruebas con muestras sintéticas (node --test)
-└── docs/                     CONTRATOS · GESTOS · PRUEBAS · SEGURIDAD · INTEGRACION_CONTROL
+├── index.html · .nojekyll · README.md · package.json
+├── assets/
+│   ├── favicon.svg · css/styles.css
+│   ├── js/
+│   │   ├── app.js · nav.js · compartido.js   páginas, sesión, catálogo y WSS compartidos
+│   │   ├── config.js · api-client.js · ws-client.js · ui.js
+│   │   ├── sensor-manager.js · orientation-engine.js · shake-engine.js · command-controller.js   (Sensorial)
+│   │   └── ia/
+│   │       ├── audio-manager.js      micrófono, MediaRecorder, onda, máx. 8 s, libera pistas
+│   │       ├── ai-client.js          POST /voice/interpret (FormData), errores 429/timeout/JSON
+│   │       ├── voice-controller.js   PURO: estados, validación de la propuesta, confirmación, pulso, STOP
+│   │       └── voz-app.js            página de voz (DOM)
+│   ├── tests/                (node --test) sensorial + voz
+│   └── docs/
+└── backend/                  servicio auxiliar FastAPI de IA (no se publica en Pages; va en el EC2)
+    ├── main.py · providers.py · schemas.py · requirements.txt · .env.example · README.md
+    └── tests/                (pytest) 40 pruebas
 ```
 SOLID: cada módulo tiene una responsabilidad (SRP); los motores reciben la configuración y los umbrales sin cambiar su código (OCP); el controlador depende de un `enviar()` inyectado, no del cliente REST (DIP).
 
@@ -44,7 +47,7 @@ Teléfono usado: _______ · Navegador: _______ · Permisos: _______
 ## Ejecutar
 - **Interfaz en la computadora**: Live Server o `python -m http.server 8080` y abre `http://localhost:8080`. Sin sensores, abre «Simulador de escritorio» (solo modo local, claramente identificado).
 - **Sensores reales**: abre la URL **HTTPS de GitHub Pages en el teléfono** (los sensores no funcionan en `http://`).
-- **Pruebas**: `npm test` (41 pruebas).
+- **Pruebas**: `npm test` (57 pruebas de JavaScript) y `python -m pytest -q backend/tests` (40 pruebas del servicio de IA).
 
 ## Uso
 1. **Iniciar sesión** (administrador o cliente). Se carga el catálogo real y se conecta el WSS.
@@ -53,7 +56,7 @@ Teléfono usado: _______ · Navegador: _______ · Permisos: _______
 4. Prueba en **Simulación local**. Mantén presionado **Mantener para mover** y mueve el teléfono.
 5. Cambia a **Envío real** para mandar los comandos. **DETENER** (o `Esc`) tiene prioridad siempre.
 
-## Movimientos (detalle en `docs/GESTOS.md`)
+## Movimientos (detalle en `assets/docs/GESTOS.md`)
 Inclinar delante/atrás = avanzar/retroceder · inclinar a los lados = girar orugas · girar el teléfono como volante acostado = girar cabina · subir/bajar el teléfono de golpe = subir/bajar pala (1 s) · neutral = detener. Alternativa sencilla: botones de mantener presionado para cabina y pala. Botones táctiles: luz, silencio y demo.
 
 ## Publicar en GitHub Pages
@@ -63,10 +66,18 @@ Inclinar delante/atrás = avanzar/retroceder · inclinar a los lados = girar oru
 4. El origen `https://21200574.github.io` ya está autorizado en `CORS_ORIGINS` del backend.
 
 ## Seguridad y límites
-Ver `docs/SEGURIDAD.md`. Un evento WSS indica que la API registró y difundió la orden: **no** confirma ejecución física. El pulso de 500 ms es simulado; el watchdog y la temporización deberán estar en el dispositivo.
+Ver `assets/docs/SEGURIDAD.md`. Un evento WSS indica que la API registró y difundió la orden: **no** confirma ejecución física. El pulso de 1 s es simulado; el watchdog y la temporización deberán estar en el dispositivo.
+
+## Página Voz · IA (práctica 5.3)
+1. Inicia sesión (la sesión es la misma para las dos páginas) y abre la pestaña **Voz · IA**.
+2. Elige el proveedor (Gemini, Groq o «Prueba sin IA» para texto) y pulsa **Grabar**; di una orden corta y pulsa **Finalizar** (se corta sola a los 8 s).
+3. Revisa la **instrucción reconocida** y el **código real propuesto**; pulsa **Confirmar y ejecutar**. En simulación local no se envía nada; con **Envío real** se manda `POST /movimiento`, el movimiento dura 0.5–1 s y luego se envía DETENER.
+4. **DETENER** (o Esc) es directo, sin IA. Se rechazan sin mover nada: negaciones, órdenes múltiples, ambigüedad, conversación, silencio y códigos inventados.
+5. Sin micrófono o con el permiso negado, usa la **entrada de texto de prueba** (identificada).
+Estados: DESARMADO · GRABANDO · INTERPRETANDO · PROPUESTA · CONFIRMADO · ERROR. Tu voz se envía al proveedor externo elegido y no se guarda. Tabla de frases: `assets/docs/VOZ.md`. Servicio de IA: `backend/README.md`.
 
 ## Integración futura con CONTROL
-Ver `docs/INTEGRACION_CONTROL.md`.
+Ver `assets/docs/INTEGRACION_CONTROL.md`.
 
 ## Qué se verificó y qué falta
 - Verificado aquí: 41 pruebas automáticas y un recorrido en navegador con el simulador (avanzar, neutral, cabina, orugas, conflicto, sacudida con pulso y DETENER, soltar la habilitación) sin errores de JavaScript; interfaz revisada en escritorio y móvil.

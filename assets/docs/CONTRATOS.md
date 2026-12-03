@@ -24,7 +24,7 @@ Otros eventos: `estado_inicial` (al conectar), `demo_*`, `sesion_invitado_*`. La
 Autenticación WSS desde el navegador: subprotocolos `["iot.v1", "auth.<token en base64url>"]` (los navegadores no pueden enviar encabezados). Postman/ESP32 usan `Authorization: Bearer <token>`.
 
 ## Catálogo (comandos usados)
-`AVANZAR, RETROCEDER, GIRAR_IZQUIERDA, GIRAR_DERECHA, SUBIR_BRAZO, BAJAR_BRAZO, ABRIR_PALA, CERRAR_PALA, LUZ_ENCENDER, LUZ_APAGAR, SILENCIO_ACTIVAR, SILENCIO_DESACTIVAR, DETENER` y la DEMO por su propio endpoint. Se enlazan **por nombre** con el catálogo real (`js/config.js → NOMBRES`); los `id_comando` se leen de la API, no se fijan en el código.
+`AVANZAR, RETROCEDER, GIRAR_IZQUIERDA, GIRAR_DERECHA, SUBIR_BRAZO, BAJAR_BRAZO, ABRIR_PALA, CERRAR_PALA, LUZ_ENCENDER, LUZ_APAGAR, SILENCIO_ACTIVAR, SILENCIO_DESACTIVAR, DETENER` y la DEMO por su propio endpoint. Se enlazan **por nombre** con el catálogo real (`assets/js/config.js → NOMBRES`); los `id_comando` se leen de la API, no se fijan en el código.
 Si el catálogo no trae alguno, ese gesto no se envía y la consola lo avisa. Si falta `DETENER`, no se permite habilitar el envío.
 
 ## Bloqueos / límites
@@ -41,4 +41,4 @@ El catálogo no tiene comandos llamados «cabina» ni «subir/bajar pala». En e
 | Subir la pala | `SUBIR_BRAZO` | sube (abre) la pala |
 | Bajar la pala | `BAJAR_BRAZO` | baja (cierra) la pala |
 
-Se configura en `js/config.js → NOMBRES`; los `id_comando` siempre se leen de la API. No se inventan códigos.
+Se configura en `assets/js/config.js → NOMBRES`; los `id_comando` siempre se leen de la API. No se inventan códigos.

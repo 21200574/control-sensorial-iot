@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Control Sensorial IoT: giroscopio y acelerómetro del teléfono. Sin dependencias de compilación.",
   "scripts": {
-    "test": "node --test tests/orientation-engine.test.mjs tests/shake-engine.test.mjs tests/command-controller.test.mjs tests/api-client.test.mjs",
+    "test": "node --test assets/tests/ai-client.test.mjs assets/tests/voice-controller.test.mjs assets/tests/orientation-engine.test.mjs assets/tests/shake-engine.test.mjs assets/tests/command-controller.test.mjs assets/tests/api-client.test.mjs",
     "start": "python -m http.server 8080"
   }
 }

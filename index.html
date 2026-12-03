@@ -26,7 +26,12 @@
         <p>Giroscopio y acelerómetro · Excavadora</p>
       </div>
     </div>
+    <nav class="nav-vistas" aria-label="Páginas">
+      <a href="#sensorial">Sensorial</a>
+      <a href="#ia">Voz · IA</a>
+    </nav>
     <div class="chips" role="group" aria-label="Estado de los servicios">
+      <div class="chip" id="p-ia" data-estado="inactivo"><i class="led" aria-hidden="true"></i><div class="t"><span class="lbl">IA (voz)</span><strong class="valor"></strong></div></div>
       <div class="chip" id="p-sensores" data-estado="inactivo"><i class="led" aria-hidden="true"></i><div class="t"><span class="lbl">Sensores</span><strong class="valor"></strong></div></div>
       <div class="chip" id="p-wss" data-estado="inactivo"><i class="led" aria-hidden="true"></i><div class="t"><span class="lbl">WebSocket WSS</span><strong class="valor"></strong></div></div>
       <div class="chip" id="p-api" data-estado="inactivo"><i class="led" aria-hidden="true"></i><div class="t"><span class="lbl">Servidor AWS</span><strong class="valor"></strong></div></div>
@@ -35,7 +40,7 @@
   </header>
 
   <main class="rejilla">
-    <section class="col-control">
+    <section class="col-control" data-pagina="sensorial">
       <!-- Teléfono, brújula y nivel -->
       <section id="panel-telefono" class="panel" aria-labelledby="t-tel" tabindex="-1">
         <div class="panel-cab">
@@ -147,6 +152,88 @@
       </section>
     </section>
 
+
+    <!-- ===================== Página IA: control por voz ===================== -->
+    <section class="col-control" data-pagina="ia" hidden>
+      <section class="panel" aria-labelledby="t-voz">
+        <div class="panel-cab">
+          <h2 id="t-voz">Control por voz</h2>
+          <span id="voz-estado" class="estado-ctrl" data-estado="DESARMADO">DESARMADO</span>
+        </div>
+        <p class="nota mt-0">Di una orden corta, por ejemplo «avanza un poco» o «gira la cabina a la izquierda». La IA propone el comando y tú lo confirmas.</p>
+
+        <div class="microfono">
+          <button id="voz-grabar" class="mic" type="button" aria-describedby="voz-privacidad">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8"/></svg>
+            <span>Grabar</span>
+          </button>
+          <div class="onda-caja">
+            <canvas id="voz-onda" class="onda" aria-hidden="true"></canvas>
+            <span id="voz-tiempo" class="tiempo">0.0 / 8 s</span>
+          </div>
+        </div>
+        <div class="fila-btn tres">
+          <button id="voz-finalizar" class="key go" type="button" disabled><span>Finalizar</span></button>
+          <button id="voz-cancelar" class="key" type="button" disabled><span>Cancelar</span></button>
+          <label class="sel-ia"><span class="visually-hidden">Proveedor de IA</span><select id="voz-proveedor" class="form-select form-select-sm" aria-label="Proveedor de IA"></select></label>
+        </div>
+        <p id="voz-privacidad" class="nota">🔒 Tu voz se envía al proveedor externo elegido (Google o Groq) solo para interpretarla; no se guarda. No grabes a otras personas.</p>
+
+        <div class="segmento" role="group" aria-label="Modo de envío por voz">
+          <button type="button" data-voz-modo="local" aria-pressed="true">Simulación local</button>
+          <button type="button" data-voz-modo="real" aria-pressed="false">Envío real</button>
+        </div>
+
+        <div class="resultado">
+          <div class="res-fila"><span>Instrucción reconocida</span><strong id="voz-transcripcion">—</strong></div>
+          <p id="voz-rechazo" class="rechazo" role="status" hidden></p>
+          <div id="voz-propuesta" class="propuesta" hidden>
+            <div class="res-fila"><span>Código real propuesto</span><strong><code id="voz-codigo">—</code> · id <span id="voz-id">—</span></strong></div>
+            <div class="res-fila"><span>Acción</span><strong id="voz-accion">—</strong></div>
+            <div class="res-fila"><span>Duración</span><strong id="voz-duracion">—</strong></div>
+          </div>
+          <button id="voz-confirmar" class="confirmar" type="button" disabled>Confirmar y ejecutar</button>
+        </div>
+
+        <div class="fila-btn">
+          <button id="voz-detener" class="key stop" type="button" aria-keyshortcuts="Escape">
+            <svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+            <span class="nm">DETENER</span><span class="st">Esc · sin IA</span>
+          </button>
+          <button id="voz-rearme" class="key rearme" type="button" hidden><span>Rearmar</span></button>
+        </div>
+
+        <details id="voz-texto-panel" class="texto-prueba">
+          <summary>Entrada de texto de prueba (sin micrófono)</summary>
+          <p class="nota">Solo para pruebas cuando no hay micrófono o se negó el permiso. El texto pasa por la misma IA y validación.</p>
+          <form id="voz-texto-form" class="fila-btn">
+            <label for="voz-texto" class="visually-hidden">Orden escrita</label>
+            <input id="voz-texto" class="form-control" type="text" maxlength="200" placeholder="avanza un poco" autocomplete="off">
+            <button id="voz-texto-enviar" class="key" type="submit"><span>Interpretar</span></button>
+          </form>
+        </details>
+      </section>
+
+      <section class="panel" aria-labelledby="t-frases">
+        <h2 id="t-frases">Ejemplos de órdenes</h2>
+        <table class="table table-sm table-borderless guia">
+          <thead><tr><th scope="col">Di algo como…</th><th scope="col">Código real</th><th scope="col">Acción</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">«Avanza un poco»</th><td><code>AVANZAR</code></td><td>Avanzar</td></tr>
+            <tr><th scope="row">«Muévete hacia atrás»</th><td><code>RETROCEDER</code></td><td>Retroceder</td></tr>
+            <tr><th scope="row">«Gira a la izquierda» / «a la derecha»</th><td><code>GIRAR_IZQUIERDA</code> / <code>GIRAR_DERECHA</code></td><td>Girar orugas</td></tr>
+            <tr><th scope="row">«Gira la cabina a la izquierda» / «derecha»</th><td><code>CERRAR_PALA</code> / <code>ABRIR_PALA</code></td><td>Girar cabina</td></tr>
+            <tr><th scope="row">«Levanta el brazo» / «Sube la pala»</th><td><code>SUBIR_BRAZO</code></td><td>Subir la pala</td></tr>
+            <tr><th scope="row">«Baja la cuchara»</th><td><code>BAJAR_BRAZO</code></td><td>Bajar la pala</td></tr>
+            <tr><th scope="row">«Enciende / apaga la luz»</th><td><code>LUZ_ENCENDER</code> / <code>LUZ_APAGAR</code></td><td>Luz</td></tr>
+            <tr><th scope="row">«Silencia» / «activa el sonido»</th><td><code>SILENCIO_ACTIVAR</code> / <code>SILENCIO_DESACTIVAR</code></td><td>Sonido</td></tr>
+            <tr><th scope="row">«Detente» / «alto»</th><td><code>DETENER</code></td><td>Detener</td></tr>
+          </tbody>
+        </table>
+        <p class="nota">Se rechazan sin mover nada: negaciones («no avances»), varias órdenes a la vez, frases ambiguas, conversación, silencio y códigos inventados. Los movimientos duran entre 0.5 y 1 s y luego se detienen solos.</p>
+      </section>
+    </section>
+
     <aside class="col-panel">
       <section class="panel" aria-labelledby="t-sesion">
         <h2 id="t-sesion">Iniciar sesión</h2>
@@ -167,7 +254,7 @@
         </div>
       </section>
 
-      <section class="panel" aria-labelledby="t-estado">
+      <section class="panel" aria-labelledby="t-estado" data-pagina="sensorial">
         <h2 id="t-estado">Estado del control</h2>
         <dl class="datos">
           <dt>Controlador</dt><dd><span id="estado-ctrl" class="estado-ctrl" data-estado="DESARMADO">DESARMADO</span></dd>
@@ -182,7 +269,18 @@
         <p class="nota">Un evento WSS indica que el servidor registró y difundió la orden; <strong>no</strong> confirma ejecución física.</p>
       </section>
 
-      <details id="simulador" class="panel">
+      <section class="panel" aria-labelledby="t-estado-voz" data-pagina="ia" hidden>
+        <h2 id="t-estado-voz">Estado de la orden</h2>
+        <dl class="datos">
+          <dt>Latencia IA</dt><dd id="voz-latencia">—</dd>
+          <dt>Aceptación HTTP</dt><dd id="voz-http" data-ok="">—</dd>
+          <dt>Último evento WSS</dt><dd id="voz-wss" data-ok="">—</dd>
+          <dt>Movimiento activo</dt><dd id="voz-activo">—</dd>
+        </dl>
+        <p class="nota">Transcripción → propuesta de IA → tu confirmación → solicitud HTTP aceptada → evento WSS. Ninguno confirma ejecución física.</p>
+      </section>
+
+      <details id="simulador" class="panel" data-pagina="sensorial">
         <summary>Simulador de escritorio</summary>
         <p class="nota mt-2">Solo para probar la interfaz sin teléfono. Genera datos sintéticos y funciona únicamente en <strong>simulación local</strong>.</p>
         <label class="interruptor mt-2"><input type="checkbox" role="switch" id="sw-simulador"><span class="riel" aria-hidden="true"></span><span>Activar simulador</span></label>
@@ -199,7 +297,7 @@
         </div>
       </details>
 
-      <details class="panel">
+      <details class="panel" data-pagina="sensorial">
         <summary>Ajustes de sensibilidad</summary>
         <div class="ajustes">
           <label for="a-orugas">Zona muerta orugas (°)</label><input id="a-orugas" type="number" min="3" step="1" class="form-control form-control-sm">

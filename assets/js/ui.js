@@ -71,7 +71,7 @@ export function accesorios({ luz, silencio }) {
 }
 
 export function modo(m, simulador) {
-  for (const b of document.querySelectorAll('[data-modo]')) b.setAttribute('aria-pressed', String(b.dataset.modo === m));
+  for (const b of document.querySelectorAll('button[data-modo]')) b.setAttribute('aria-pressed', String(b.dataset.modo === m));
   document.body.dataset.modo = m;
   document.body.dataset.simulador = String(simulador);
 }
