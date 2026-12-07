@@ -68,9 +68,10 @@ def test_instruccion_lista_solo_el_catalogo():
 
 
 @pytest.mark.parametrize("frase,codigo", [
-    ("Avanza un poco", "AVANZAR"), ("Muévete hacia atrás", "RETROCEDER"), ("Gira a la izquierda", "GIRAR_IZQUIERDA"),
-    ("Levanta el brazo", "SUBIR_BRAZO"), ("Baja la cuchara", "BAJAR_BRAZO"), ("Detente", "DETENER"),
-    ("Gira la cabina a la derecha", "ABRIR_PALA"), ("Enciende la luz", "LUZ_ENCENDER"),
+    ("Avanza un poco", "AVANZAR"), ("Muévete hacia atrás", "RETROCEDER"), ("Gira el brazo a la izquierda", "GIRAR_IZQUIERDA"),
+    ("Gira el brazo a la derecha", "GIRAR_DERECHA"), ("Gira a la izquierda", "CERRAR_PALA"), ("Gira a la derecha", "ABRIR_PALA"),
+    ("Mueve el carrito a la izquierda", "CERRAR_PALA"), ("Gira la cabina a la derecha", "ABRIR_PALA"),
+    ("Levanta el brazo", "SUBIR_BRAZO"), ("Baja el brazo", "BAJAR_BRAZO"), ("Detente", "DETENER"), ("Enciende la luz", "LUZ_ENCENDER"),
 ])
 def test_reglas_frases_ejemplo(frase, codigo):
     p = validar_propuesta(ReglasProveedor().interpretar(None, None, frase, CAT), CAT)

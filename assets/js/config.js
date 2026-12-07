@@ -79,10 +79,12 @@ export const CONFIG = {
   },
 };
 
-// Lo que hace físicamente cada código en esta excavadora (para mostrar la propuesta de la IA).
+// Nombre que se MUESTRA de cada comando (igual que en Control IoT). Los códigos de la BD no cambian:
+// el ESP32 y las apps los usan como identificador.
+// Joystick 1: Adelante, Retroceder, Girar brazo izquierda/derecha. Joystick 2: Subir/Bajar brazo, Girar izquierda/derecha.
 export const ACCION_CODIGO = {
-  AVANZAR: 'Avanzar', RETROCEDER: 'Retroceder', GIRAR_IZQUIERDA: 'Girar orugas a la izquierda', GIRAR_DERECHA: 'Girar orugas a la derecha',
-  SUBIR_BRAZO: 'Subir la pala', BAJAR_BRAZO: 'Bajar la pala', CERRAR_PALA: 'Girar cabina a la izquierda', ABRIR_PALA: 'Girar cabina a la derecha',
+  AVANZAR: 'Adelante', RETROCEDER: 'Retroceder', GIRAR_IZQUIERDA: 'Girar brazo izquierda', GIRAR_DERECHA: 'Girar brazo derecha',
+  SUBIR_BRAZO: 'Subir brazo', BAJAR_BRAZO: 'Bajar brazo', CERRAR_PALA: 'Girar izquierda', ABRIR_PALA: 'Girar derecha',
   LUZ_ENCENDER: 'Encender la luz', LUZ_APAGAR: 'Apagar la luz', SILENCIO_ACTIVAR: 'Silenciar', SILENCIO_DESACTIVAR: 'Activar el sonido',
   DETENER: 'Detener',
 };
@@ -109,9 +111,9 @@ export const NOMBRES = {
 };
 
 export const ETIQUETA = {
-  adelante: 'AVANZAR', atras: 'RETROCEDER', izquierda: 'GIRAR_IZQUIERDA', derecha: 'GIRAR_DERECHA',
-  cabina_izquierda: 'CERRAR_PALA (cabina ←)', cabina_derecha: 'ABRIR_PALA (cabina →)',
-  pala_subir: 'SUBIR_BRAZO (pala ↑)', pala_bajar: 'BAJAR_BRAZO (pala ↓)',
+  adelante: 'Adelante', atras: 'Retroceder', izquierda: 'Girar brazo izquierda', derecha: 'Girar brazo derecha',
+  cabina_izquierda: 'Girar izquierda', cabina_derecha: 'Girar derecha',
+  pala_subir: 'Subir brazo', pala_bajar: 'Bajar brazo',
   luz_on: 'LUZ_ENCENDER', luz_off: 'LUZ_APAGAR', silencio_on: 'SILENCIO_ACTIVAR', silencio_off: 'SILENCIO_DESACTIVAR',
   luz: 'LUZ (alternar)', silencio: 'SILENCIO (alternar)', demo: 'DEMO',
   detener: 'DETENER',

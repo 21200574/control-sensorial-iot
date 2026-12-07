@@ -7,10 +7,10 @@ Todas las medidas son **relativas a la neutral**. En horizontal los datos se inv
 |---|---|---|---|
 | Inclinar hacia delante | beta relativo (disminuye) | 10° (salida 6°) | `AVANZAR` |
 | Inclinar hacia atrás | beta relativo (aumenta) | 10° | `RETROCEDER` |
-| Inclinar a la izquierda | gamma relativo (disminuye) | 10° | `GIRAR_IZQUIERDA` (orugas) |
-| Inclinar a la derecha | gamma relativo (aumenta) | 10° | `GIRAR_DERECHA` (orugas) |
-| Girar el teléfono a la izquierda (como un volante acostado) | alpha relativo, diferencia circular −180…180 | 10° (salida 6°) | `CERRAR_PALA` (cabina ←) |
-| Girar el teléfono a la derecha | alpha relativo | 10° | `ABRIR_PALA` (cabina →) |
+| Inclinar a la izquierda | gamma relativo (disminuye) | 10° | `GIRAR_IZQUIERDA` (Girar brazo izquierda) |
+| Inclinar a la derecha | gamma relativo (aumenta) | 10° | `GIRAR_DERECHA` (Girar brazo derecha) |
+| Girar el teléfono a la izquierda (como un volante acostado) | alpha relativo, diferencia circular −180…180 | 10° (salida 6°) | `CERRAR_PALA` (Girar izquierda) |
+| Girar el teléfono a la derecha | alpha relativo | 10° | `ABRIR_PALA` (Girar derecha) |
 | Subir el teléfono de golpe | aceleración lineal proyectada al eje vertical del mundo | 4 m/s², frenado 2.5 m/s² en 80–400 ms | `SUBIR_BRAZO` (pala ↑) durante 1 s + `DETENER` |
 | Bajar el teléfono de golpe | ídem, sentido contrario | ídem | `BAJAR_BRAZO` (pala ↓) durante 1 s + `DETENER` |
 | Volver a neutral | todos los ejes dentro de la zona muerta | estable 250 ms | `DETENER` |

@@ -63,7 +63,7 @@
               <text x="60" y="16" class="marca">N</text>
               <g id="aguja"><path d="M60 14 L66 60 L60 54 L54 60 Z" class="aguja"/><circle cx="60" cy="60" r="4" class="centro"/></g>
             </svg>
-            <figcaption>Rotación (cabina) <strong id="v-alpha">—</strong></figcaption>
+            <figcaption>Rotación (girar) <strong id="v-alpha">—</strong></figcaption>
           </figure>
           <figure class="vista">
             <svg viewBox="0 0 120 120" class="instrumento" role="img" aria-label="Nivel de inclinación con zona neutral">
@@ -109,12 +109,12 @@
           <span class="sub">Suelta para detener</span>
         </button>
         <p id="ayuda-mantener" class="nota">Mantén presionado con el pulgar mientras inclinas, rotas o sacudes el teléfono. Al soltar se detiene. Con teclado: mantén Espacio.</p>
-        <h3 class="sub-t">Cabina y pala · mantener presionado</h3>
-        <div class="cruceta" role="group" aria-label="Cabina y pala con botones">
-          <button class="key hold" type="button" data-mantener="pala_subir" style="grid-area:arr"><span>Pala ↑</span></button>
-          <button class="key hold" type="button" data-mantener="cabina_izquierda" style="grid-area:izq"><span>↺ Cabina</span></button>
-          <button class="key hold" type="button" data-mantener="cabina_derecha" style="grid-area:der"><span>Cabina ↻</span></button>
-          <button class="key hold" type="button" data-mantener="pala_bajar" style="grid-area:aba"><span>Pala ↓</span></button>
+        <h3 class="sub-t">Joystick 2 · mantener presionado</h3>
+        <div class="cruceta" role="group" aria-label="Subir y bajar brazo, girar izquierda y derecha">
+          <button class="key hold" type="button" data-mantener="pala_subir" style="grid-area:arr"><span>Subir brazo ↑</span></button>
+          <button class="key hold" type="button" data-mantener="cabina_izquierda" style="grid-area:izq"><span>↺ Girar izq.</span></button>
+          <button class="key hold" type="button" data-mantener="cabina_derecha" style="grid-area:der"><span>Girar der. ↻</span></button>
+          <button class="key hold" type="button" data-mantener="pala_bajar" style="grid-area:aba"><span>Bajar brazo ↓</span></button>
         </div>
         <p class="nota">Alternativa sencilla a rotar o sacudir el teléfono: se mueve mientras lo mantienes y se detiene al soltar.</p>
         <h3 class="sub-t">Mecanismos restantes</h3>
@@ -138,14 +138,14 @@
         <table class="table table-sm table-borderless guia">
           <thead><tr><th scope="col">Movimiento del teléfono</th><th scope="col">Acción</th><th scope="col">Sensor</th></tr></thead>
           <tbody>
-            <tr><th scope="row">↗ Inclinar hacia delante</th><td>Avanzar</td><td>beta</td></tr>
+            <tr><th scope="row">↗ Inclinar hacia delante</th><td>Adelante</td><td>beta</td></tr>
             <tr><th scope="row">↙ Inclinar hacia atrás</th><td>Retroceder</td><td>beta</td></tr>
-            <tr><th scope="row">⬅ Inclinar a la izquierda</th><td>Girar orugas a la izquierda</td><td>gamma</td></tr>
-            <tr><th scope="row">➡ Inclinar a la derecha</th><td>Girar orugas a la derecha</td><td>gamma</td></tr>
-            <tr><th scope="row">↺ Girar el teléfono a la izquierda, como un volante acostado</th><td>Girar cabina a la izquierda<br><small>o botón «↺ Cabina»</small></td><td>alpha</td></tr>
-            <tr><th scope="row">↻ Girar el teléfono a la derecha</th><td>Girar cabina a la derecha<br><small>o botón «Cabina ↻»</small></td><td>alpha</td></tr>
-            <tr><th scope="row">⇡ Subir el teléfono de golpe</th><td>Subir la pala (1 s)<br><small>o botón «Pala ↑»</small></td><td>acelerómetro</td></tr>
-            <tr><th scope="row">⇣ Bajar el teléfono de golpe</th><td>Bajar la pala (1 s)<br><small>o botón «Pala ↓»</small></td><td>acelerómetro</td></tr>
+            <tr><th scope="row">⬅ Inclinar a la izquierda</th><td>Girar brazo izquierda</td><td>gamma</td></tr>
+            <tr><th scope="row">➡ Inclinar a la derecha</th><td>Girar brazo derecha</td><td>gamma</td></tr>
+            <tr><th scope="row">↺ Girar el teléfono a la izquierda, como un volante acostado</th><td>Girar izquierda<br><small>o botón «↺ Girar izq.»</small></td><td>alpha</td></tr>
+            <tr><th scope="row">↻ Girar el teléfono a la derecha</th><td>Girar derecha<br><small>o botón «Girar der. ↻»</small></td><td>alpha</td></tr>
+            <tr><th scope="row">⇡ Subir el teléfono de golpe</th><td>Subir brazo (1 s)<br><small>o botón «Subir brazo ↑»</small></td><td>acelerómetro</td></tr>
+            <tr><th scope="row">⇣ Bajar el teléfono de golpe</th><td>Bajar brazo (1 s)<br><small>o botón «Bajar brazo ↓»</small></td><td>acelerómetro</td></tr>
             <tr><th scope="row">▢ Volver a la posición neutral</th><td>Detener</td><td>—</td></tr>
           </tbody>
         </table>
@@ -234,12 +234,12 @@
         <table class="table table-sm table-borderless guia">
           <thead><tr><th scope="col">Di «<span data-nombre-asistente>Titán</span>,» y luego…</th><th scope="col">Código real</th><th scope="col">Acción</th></tr></thead>
           <tbody>
-            <tr><th scope="row">«Avanza un poco»</th><td><code>AVANZAR</code></td><td>Avanzar</td></tr>
+            <tr><th scope="row">«Avanza un poco» / «adelante»</th><td><code>AVANZAR</code></td><td>Adelante</td></tr>
             <tr><th scope="row">«Muévete hacia atrás»</th><td><code>RETROCEDER</code></td><td>Retroceder</td></tr>
-            <tr><th scope="row">«Mueve el carrito a la izquierda» / «gira a la derecha»</th><td><code>GIRAR_IZQUIERDA</code> / <code>GIRAR_DERECHA</code></td><td>Girar orugas</td></tr>
-            <tr><th scope="row">«Gira la cabina a la izquierda» / «derecha»</th><td><code>CERRAR_PALA</code> / <code>ABRIR_PALA</code></td><td>Girar cabina</td></tr>
-            <tr><th scope="row">«Levanta el brazo» / «Sube la pala»</th><td><code>SUBIR_BRAZO</code></td><td>Subir la pala</td></tr>
-            <tr><th scope="row">«Baja la cuchara»</th><td><code>BAJAR_BRAZO</code></td><td>Bajar la pala</td></tr>
+            <tr><th scope="row">«Gira el brazo a la izquierda» / «a la derecha»</th><td><code>GIRAR_IZQUIERDA</code> / <code>GIRAR_DERECHA</code></td><td>Girar brazo izquierda / derecha</td></tr>
+            <tr><th scope="row">«Gira a la izquierda» / «gira a la derecha»</th><td><code>CERRAR_PALA</code> / <code>ABRIR_PALA</code></td><td>Girar izquierda / derecha</td></tr>
+            <tr><th scope="row">«Sube el brazo» / «levanta el brazo»</th><td><code>SUBIR_BRAZO</code></td><td>Subir brazo</td></tr>
+            <tr><th scope="row">«Baja el brazo»</th><td><code>BAJAR_BRAZO</code></td><td>Bajar brazo</td></tr>
             <tr><th scope="row">«Enciende / apaga la luz»</th><td><code>LUZ_ENCENDER</code> / <code>LUZ_APAGAR</code></td><td>Luz</td></tr>
             <tr><th scope="row">«Silencia» / «activa el sonido»</th><td><code>SILENCIO_ACTIVAR</code> / <code>SILENCIO_DESACTIVAR</code></td><td>Sonido</td></tr>
             <tr><th scope="row">«Alto» / «detente» <em>(sin el nombre)</em></th><td><code>DETENER</code></td><td>Detener al instante, sin IA</td></tr>
@@ -315,14 +315,14 @@
       <details class="panel" data-pagina="sensorial">
         <summary>Ajustes de sensibilidad</summary>
         <div class="ajustes">
-          <label for="a-orugas">Zona muerta orugas (°)</label><input id="a-orugas" type="number" min="3" step="1" class="form-control form-control-sm">
-          <label for="a-cabina">Zona muerta cabina (°)</label><input id="a-cabina" type="number" min="5" step="1" class="form-control form-control-sm">
+          <label for="a-orugas">Zona muerta girar brazo (°)</label><input id="a-orugas" type="number" min="3" step="1" class="form-control form-control-sm">
+          <label for="a-cabina">Zona muerta girar (°)</label><input id="a-cabina" type="number" min="5" step="1" class="form-control form-control-sm">
           <label for="a-estable">Estabilidad (ms)</label><input id="a-estable" type="number" min="50" step="10" class="form-control form-control-sm">
           <label for="a-umbral">Umbral sacudida (m/s²)</label><input id="a-umbral" type="number" min="1" step="0.5" class="form-control form-control-sm">
           <label for="a-vmin">Ventana mínima (ms)</label><input id="a-vmin" type="number" min="20" step="10" class="form-control form-control-sm">
           <label for="a-vmax">Ventana máxima (ms)</label><input id="a-vmax" type="number" min="50" step="10" class="form-control form-control-sm">
           <label for="a-bloqueo">Bloqueo (ms)</label><input id="a-bloqueo" type="number" min="100" step="50" class="form-control form-control-sm">
-          <label for="a-pulso">Pulso de la pala (ms)</label><input id="a-pulso" type="number" min="100" step="50" class="form-control form-control-sm">
+          <label for="a-pulso">Pulso subir/bajar brazo (ms)</label><input id="a-pulso" type="number" min="100" step="50" class="form-control form-control-sm">
         </div>
         <p class="nota">Si un movimiento sale al revés en tu teléfono, invierte su signo:</p>
         <label class="interruptor mt-1"><input type="checkbox" role="switch" id="inv-beta"><span class="riel" aria-hidden="true"></span><span>Invertir delante/atrás</span></label>

@@ -14,20 +14,21 @@ Flujo: nombre → orden → `POST /voice/interpret` (servicio auxiliar en EC2) �
 La IA **propone**; nunca ejecuta, ni genera rutas, SQL o código.
 
 ## Frases y códigos reales
-| «Titán,» y luego… | Código real | Acción física en esta excavadora |
+| «Titán,» y luego… | Código real (BD, no cambia) | Nombre que se muestra |
 |---|---|---|
-| «Avanza un poco» | `AVANZAR` | Avanzar |
+| «Avanza un poco», «adelante» | `AVANZAR` | Adelante |
 | «Muévete hacia atrás» | `RETROCEDER` | Retroceder |
-| «Gira a la izquierda» | `GIRAR_IZQUIERDA` | Girar orugas a la izquierda |
-| «Gira a la derecha» | `GIRAR_DERECHA` | Girar orugas a la derecha |
-| «Gira la cabina a la izquierda» | `CERRAR_PALA` | Girar cabina a la izquierda |
-| «Gira la cabina a la derecha» | `ABRIR_PALA` | Girar cabina a la derecha |
-| «Levanta el brazo», «sube la pala» | `SUBIR_BRAZO` | Subir la pala |
-| «Baja la cuchara» | `BAJAR_BRAZO` | Bajar la pala |
+| «Gira el brazo a la izquierda» | `GIRAR_IZQUIERDA` | Girar brazo izquierda |
+| «Gira el brazo a la derecha» | `GIRAR_DERECHA` | Girar brazo derecha |
+| «Sube el brazo», «levanta el brazo» | `SUBIR_BRAZO` | Subir brazo |
+| «Baja el brazo» | `BAJAR_BRAZO` | Bajar brazo |
+| «Gira a la izquierda», «mueve el carrito a la izquierda» | `CERRAR_PALA` | Girar izquierda |
+| «Gira a la derecha» | `ABRIR_PALA` | Girar derecha |
 | «Enciende / apaga la luz» | `LUZ_ENCENDER` / `LUZ_APAGAR` | Luz |
 | «Silencia» / «activa el sonido» | `SILENCIO_ACTIVAR` / `SILENCIO_DESACTIVAR` | Sonido |
 | «Alto», «detente» (sin el nombre) | `DETENER` | Detener al instante, sin IA |
 
+Los nombres de la BD no se cambian porque el ESP32 y las apps los usan como identificador; solo cambia el nombre que se muestra.
 El ejemplo del enunciado («ELEVAR_BRAZO», «DESCENDER_CUCHARA», «PARADA_GENERAL») no existe en el catálogo: se usan los códigos reales. DEMO nunca se ofrece a la IA.
 
 ## Contrato de la IA
