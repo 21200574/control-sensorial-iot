@@ -14,6 +14,7 @@ import {
   buscarNombre, esParada, normalizarTexto, ESTADOS_DESP,
 } from './despertador.js';
 import { chip, log } from '../ui.js';
+import { gemelo } from '../gemelo.js';
 
 const $ = id => document.getElementById(id);
 const IA = CONFIG.IA;
@@ -116,7 +117,7 @@ const controlador = crearControladorVoz({
   onEvento: ev => {
     const n = ev.clave ? `${contexto.catalogo?.ids?.[ev.clave]?.nombre ?? ev.clave}` : '';
     switch (ev.tipo) {
-      case 'simulado': $('voz-http').textContent = '— (modo local: no se envió)'; $('voz-http').dataset.ok = ''; log(`VOZ LOCAL: ${n}${ev.motivo ? ` · ${ev.motivo}` : ''}`); break;
+      case 'simulado': gemelo.local(ev.clave, 'voz'); $('voz-http').textContent = '— (modo local: no se envió)'; $('voz-http').dataset.ok = ''; log(`VOZ LOCAL: ${n}${ev.motivo ? ` · ${ev.motivo}` : ''}`); break;
       case 'solicitado':
         ultimaSolicitud = { id_comando: idDe(ev.clave) };
         $('voz-http').textContent = `esperando respuesta (${n})…`; $('voz-http').dataset.ok = ''; $('voz-wss').textContent = 'esperando evento WSS…'; $('voz-wss').dataset.ok = '';
@@ -441,6 +442,7 @@ function condicionesReal() {
     && Boolean(contexto.catalogo) && !contexto.catalogo.faltan.includes('detener');
 }
 function pintarModo() {
+  gemelo.real(modo === 'real');
   for (const b of document.querySelectorAll('button[data-voz-modo]')) b.setAttribute('aria-pressed', String(b.dataset.vozModo === modo));
   document.body.dataset.vozModo = modo;
 }

@@ -9,6 +9,7 @@ import { crearWs, resumirEvento } from './ws-client.js';
 import * as ui from './ui.js';
 import { bus, contexto } from './compartido.js';
 import { iniciarNav } from './nav.js';
+import { gemelo, montar as montarGemelo } from './gemelo.js';
 
 const $ = id => document.getElementById(id);
 const cfg = structuredClone(CONFIG);          // los ajustes de la interfaz cambian esta copia
@@ -34,6 +35,7 @@ const controlador = crearControlador({
   config: cfg,
   enviar: clave => (enviarComando ? enviarComando(clave) : Promise.reject(new Error('Sin sesión o catálogo'))),
   onEstado: s => {
+    if (s.estado === ESTADOS.ERROR) gemelo.falla('error del control'); else gemelo.real(s.estado === ESTADOS.ARMADO || s.estado === ESTADOS.ENVIANDO);
     ui.estadoControlador(s, etiqueta);
     $('btn-rearme').hidden = s.estado !== ESTADOS.ERROR;
     if (s.estado === ESTADOS.ERROR || s.estado === ESTADOS.DESARMADO) {
@@ -42,6 +44,7 @@ const controlador = crearControlador({
     }
   },
   onComando: c => {
+    if (c.tipo === 'simulado') gemelo.local(c.clave, 'giroscopio');
     const n = etiqueta(c.clave);
     if (c.tipo === 'simulado') { ui.texto('cmd-solicitado', `${n} (simulado)`); ui.http('— (modo local: no se envió)'); ui.log(`LOCAL: ${n}${c.motivo ? ` · ${c.motivo}` : ''}`); }
     if (c.tipo === 'solicitado') {
@@ -445,4 +448,5 @@ if (problema) ui.log(`${problema} Puedes usar el simulador de escritorio en modo
 ui.log('Aplicación lista. Inicia desarmada y en modo local. Las lecturas no salen del teléfono.');
 
 iniciarNav();
+montarGemelo($('gemelo-slot')).then(() => ui.log('Gemelo digital 3D cargado.', 'ok')).catch(e => ui.log(`No se pudo cargar el gemelo 3D: ${e.message}`, 'mal'));
 import('./ia/voz-app.js').catch(e => ui.log(`No se pudo cargar la página de voz: ${e.message}`, 'mal'));

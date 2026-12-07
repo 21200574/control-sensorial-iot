@@ -272,3 +272,27 @@ body[data-escucha=ocupado] .orbe svg{color:var(--warn)}
 @media (prefers-reduced-motion:reduce){.orbe{animation:none!important}}
 .fila-btn .confirmar{flex:2 1 0}
 .fila-btn.tres > .nombre-ia{flex:1 1 9rem}
+
+/* ===== Gemelo digital 3D (práctica 5.4) ===== */
+.gemelo-slot{position:relative;height:clamp(230px,36vh,380px)}
+/* Pantallita 3D (mini-gemelo.js) */
+.gm{position:absolute;inset:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#0d1626}
+.gm-visor{position:absolute;inset:0}
+.gm-visor canvas{display:block;width:100%!important;height:100%!important;touch-action:none}
+.gm-carga{position:absolute;inset:0;display:flex;gap:.6rem;align-items:center;justify-content:center;color:#a3b4dc;font:600 .85rem/1.2 var(--display,"Chakra Petch",system-ui,sans-serif);text-align:center;padding:1rem;background:rgba(10,16,48,.6);z-index:2}
+.gm-carga[hidden]{display:none}
+.gm-spin{width:20px;height:20px;border-radius:50%;border:3px solid rgba(128,168,255,.3);border-top-color:#3de3ff;animation:tw-gira 1s linear infinite}
+@keyframes tw-gira{to{transform:rotate(360deg)}}
+.gm-hud{position:absolute;top:.35rem;left:.35rem;right:.35rem;display:flex;flex-wrap:wrap;gap:.25rem;pointer-events:none;z-index:1}
+.gm-badge{font:600 .68rem/1 var(--display,"Chakra Petch",system-ui,sans-serif);padding:.28rem .5rem;border-radius:999px;background:rgba(8,14,44,.8);border:1px solid rgba(128,168,255,.35);color:#e8f0ff}
+.gm-badge:empty{display:none}
+.gm-modo[data-modo="REAL"]{background:#7a1027;border-color:#ff7a93}
+.gm-modo[data-modo="ESPEJO"]{border-color:#3de3ff}
+.gm-pose[data-pose="estimada"]{border-color:#ffc857;color:#ffe2a3}
+.gm-pose[data-pose="desconocida"]{background:#5b3a00;border-color:#ffc857}
+.gm-ult{border-color:#4df0a0}
+.gm-pie{position:absolute;left:.35rem;right:.35rem;bottom:.35rem;display:flex;flex-wrap:wrap;gap:.25rem;align-items:center;z-index:1}
+.gm-dato{font:600 .66rem/1 var(--display,"Chakra Petch",system-ui,sans-serif);color:#a3b4dc;background:rgba(8,14,44,.7);padding:.25rem .4rem;border-radius:6px}
+.gm-vistas,.gm-b{font:600 .68rem/1 var(--display,"Chakra Petch",system-ui,sans-serif);padding:.32rem .45rem;border-radius:8px;border:1px solid rgba(128,168,255,.35);background:rgba(8,14,44,.85);color:#e8f0ff;cursor:pointer;min-height:28px}
+.gm-vistas{margin-left:auto}
+.gm-b:focus-visible,.gm-vistas:focus-visible{outline:2px solid #3de3ff;outline-offset:2px}
