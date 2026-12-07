@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0a1030">
   <title>Control Sensorial IoT</title>
-  <meta name="description" content="Control de la excavadora IoT con el giroscopio y el acelerómetro del teléfono, o por voz.">
+  <meta name="description" content="Control de la excavadora IoT con el giroscopio y el acelerómetro del teléfono, con gestos de las manos o por voz.">
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&display=swap">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
   <script type="importmap">{ "imports": { "three": "./assets/vendor/three/three.module.min.js" } }</script>
-  <link rel="stylesheet" href="./assets/css/styles.css?v=19">
+  <link rel="stylesheet" href="./assets/css/styles.css?v=20">
   <script>document.documentElement.setAttribute('data-bs-theme', matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');</script>
 </head>
 <body data-modo="local" data-simulador="false">
@@ -24,11 +24,12 @@
       <img src="./assets/favicon.svg" alt="" width="34" height="34">
       <div class="brand-t">
         <h1>Control Sensorial IoT</h1>
-        <p>Giroscopio, acelerómetro y voz · Excavadora</p>
+        <p>Giroscopio, gestos y voz · Excavadora</p>
       </div>
     </div>
     <nav class="nav-vistas" aria-label="Páginas">
       <a href="#sensorial">Sensorial</a>
+      <a href="#gestos">Gestos</a>
       <a href="#ia">Voz · IA</a>
     </nav>
     <button id="open-access" type="button" aria-haspopup="dialog" aria-label="Iniciar sesión">
@@ -37,6 +38,7 @@
     </button>
     <div class="chips" role="group" aria-label="Estado de los servicios">
       <div class="chip" id="p-sensores" data-estado="inactivo" data-pagina="sensorial"><i class="led" aria-hidden="true"></i><div class="t"><span class="lbl">Sensores</span><strong class="valor"></strong></div></div>
+      <div class="chip" id="p-camara" data-estado="inactivo" data-pagina="gestos" hidden><i class="led" aria-hidden="true"></i><div class="t"><span class="lbl">Cámara</span><strong class="valor"></strong></div></div>
       <div class="chip" id="p-ia" data-estado="inactivo" data-pagina="ia"><i class="led" aria-hidden="true"></i><div class="t"><span class="lbl">IA</span><strong class="valor"></strong></div></div>
       <div class="chip" id="p-wss" data-estado="inactivo"><i class="led" aria-hidden="true"></i><div class="t"><span class="lbl">WSS</span><strong class="valor"></strong></div></div>
       <div class="chip" id="p-api" data-estado="inactivo"><i class="led" aria-hidden="true"></i><div class="t"><span class="lbl">AWS</span><strong class="valor"></strong></div></div>
@@ -136,6 +138,38 @@
           </div>
         </details>
       </section>
+    </section>
+
+    <!-- ===================== Página Gestos: la app de Control Gestual (5.1) ===================== -->
+    <section class="col-control col-video panel" data-pagina="gestos" aria-label="Cámara y detección de manos" hidden>
+      <div id="g-visor" class="visor" tabindex="-1">
+        <video id="g-video" autoplay muted playsinline aria-label="Vista de la cámara"></video>
+        <canvas id="g-lienzo" aria-hidden="true"></canvas>
+        <p id="g-cam-msg" class="cam-msg" role="status" data-error="false">Pulsa «Iniciar cámara». El video se procesa en tu navegador y no se graba ni se envía.</p>
+        <span id="g-fps" class="fps" aria-hidden="true"></span>
+      </div>
+
+      <div class="controles" role="group" aria-label="Controles de cámara y envío">
+        <div class="fila-cam">
+          <button id="g-iniciar" class="key go" type="button">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+            <span>Iniciar cámara</span>
+          </button>
+          <button id="g-cerrar" class="key" type="button" disabled><span>Cerrar</span></button>
+          <button id="g-calibrar" class="key" type="button" disabled><span>Calibrar</span></button>
+        </div>
+        <div class="fila-sw">
+          <label class="interruptor"><input type="checkbox" role="switch" id="g-sw-local" checked><span class="riel" aria-hidden="true"></span><span>Modo local (simula)</span></label>
+          <label class="interruptor"><input type="checkbox" role="switch" id="g-sw-envio"><span class="riel" aria-hidden="true"></span><span>Habilitar envío</span></label>
+        </div>
+        <div class="fila-stop">
+          <button id="g-detener" class="key stop" type="button" aria-keyshortcuts="Escape">
+            <svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+            <span class="nm">DETENER</span><span class="st">Esc</span>
+          </button>
+          <button id="g-rearme" class="key rearme" type="button" hidden><span>Rearmar</span></button>
+        </div>
+      </div>
     </section>
 
     <!-- ===================== Página IA: control por voz ===================== -->
@@ -244,6 +278,28 @@
         </details>
       </section>
 
+      <section class="panel" aria-labelledby="t-estado-gestos" data-pagina="gestos" hidden>
+        <h2 id="t-estado-gestos">Estado del control</h2>
+        <dl class="datos">
+          <dt>Controlador</dt><dd><span id="g-estado-ctrl" class="estado-ctrl" data-estado="DESARMADO">DESARMADO</span></dd>
+          <dt>Mano izquierda</dt><dd><span id="g-gesto-izquierda">—</span> <small id="g-medida-izquierda" class="tenue"></small></dd>
+          <dt>Mano derecha</dt><dd><span id="g-gesto-derecha">—</span> <small id="g-medida-derecha" class="tenue"></small></dd>
+          <dt>Comando</dt><dd id="g-cmd-solicitado">—</dd>
+        </dl>
+        <details class="plegable">
+          <summary>Más datos</summary>
+          <dl class="datos">
+            <dt>HTTP</dt><dd id="g-cmd-http" data-ok="">—</dd>
+            <dt>Evento WSS</dt><dd id="g-cmd-evento" data-ok="">—</dd>
+            <dt>Luz (estimado)</dt><dd id="g-estado-luz">encendida · sonido activo</dd>
+            <dt>Movimiento activo</dt><dd id="g-ctrl-activo">—</dd>
+            <dt>Candidato</dt><dd id="g-ctrl-candidato">—</dd>
+            <dt>Bloqueo tras STOP</dt><dd id="g-ctrl-bloqueo">no</dd>
+          </dl>
+          <p class="nota">Un evento WSS indica que el servidor registró y difundió la orden; no confirma ejecución física.</p>
+        </details>
+      </section>
+
       <section class="panel" aria-labelledby="t-estado-voz" data-pagina="ia" hidden>
         <h2 id="t-estado-voz">Estado de la orden</h2>
         <dl class="datos">
@@ -273,6 +329,26 @@
             <tr><th scope="row">▢ Volver a la posición neutral</th><td>Detener</td><td>—</td></tr>
           </tbody>
         </table>
+      </details>
+
+      <details class="panel ancho2" data-pagina="gestos" open hidden>
+        <summary>Guía de gestos</summary>
+        <table class="table table-sm table-borderless leyenda">
+          <thead><tr><th scope="col">Gesto</th><th scope="col">Mano izquierda<br><small>movimiento</small></th><th scope="col">Mano derecha<br><small>brazo y giro</small></th></tr></thead>
+          <tbody id="g-leyenda-cuerpo"></tbody>
+        </table>
+      </details>
+
+      <details class="panel" data-pagina="gestos" hidden>
+        <summary>Ajustes de reconocimiento</summary>
+        <div class="ajustes">
+          <label for="g-a-estable">Estabilidad (ms)</label><input id="g-a-estable" type="number" min="50" step="10" class="form-control form-control-sm">
+          <label for="g-a-perdida">Pérdida/ambigüedad (ms)</label><input id="g-a-perdida" type="number" min="50" step="10" class="form-control form-control-sm">
+          <label for="g-a-factor">Dedo levantado (factor)</label><input id="g-a-factor" type="number" min="1" step="0.05" class="form-control form-control-sm">
+          <label for="g-a-ext">Dedo levantado (°)</label><input id="g-a-ext" type="number" min="60" step="5" class="form-control form-control-sm">
+        </div>
+        <label class="interruptor mt-3"><input type="checkbox" role="switch" id="g-sw-invertir"><span class="riel" aria-hidden="true"></span><span>Invertir lateralidad</span></label>
+        <p class="nota">Si al levantar tu mano derecha la etiqueta dice «Izquierda», activa este interruptor.</p>
       </details>
 
       <details class="panel" data-pagina="ia">
@@ -384,6 +460,6 @@
   </div>
 </dialog>
 
-<script type="module" src="./assets/js/app.js?v=19"></script>
+<script type="module" src="./assets/js/app.js?v=20"></script>
 </body>
 </html>

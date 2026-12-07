@@ -1,7 +1,7 @@
 // Cliente REST centralizado: URL base, Fetch con async/await, timeout y errores uniformes.
 // Contratos reales (ver docs/CONTRATOS.md): POST /auth/login, GET /vehiculos/{id}/comandos,
 // POST /movimiento {id_vehiculo,id_comando}. GET solo consulta; las escrituras van por POST.
-import { CONFIG, NOMBRES } from './config.js?v=18';
+import { CONFIG, NOMBRES } from './config.js?v=20';
 
 let token = '';                                  // solo en memoria
 export const setToken = t => { token = String(t || '').trim(); };

@@ -66,7 +66,9 @@ export function sesion(usuario) {
 }
 
 export function accesorios({ luz, silencio }) {
-  texto('estado-luz', `${luz ? 'encendida' : 'apagada'} · sonido ${silencio ? 'silenciado' : 'activo'}`);
+  const t = `${luz ? 'encendida' : 'apagada'} · sonido ${silencio ? 'silenciado' : 'activo'}`;
+  texto('estado-luz', t);
+  if (document.getElementById('g-estado-luz')) texto('g-estado-luz', t);   // página Gestos
 }
 
 export function modo(m, simulador) {
