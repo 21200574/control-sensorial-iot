@@ -256,3 +256,19 @@ body[data-escucha=oyendo] .orbe{animation:latido-ok .9s ease-in-out infinite}
 .burbuja{margin:.2rem 0 .6rem;padding:.55rem .8rem;border-radius:14px 14px 14px 4px;background:color-mix(in srgb,var(--plasma) 12%,var(--field));border:1px solid var(--line);font:600 .92rem/1.35 var(--display)}
 .manual summary{color:var(--muted)}
 .texto-prueba.manual{border-color:var(--line)}
+
+/* ---- Asistente con nombre (estilo «Alexa») ---- */
+.nombre-ia{display:flex;flex-direction:column;gap:.15rem;font:600 .72rem/1.2 var(--display);color:var(--muted)}
+.nombre-ia input{font-weight:700}
+body[data-oido=nombre] .onda-caja{display:none}
+body[data-oido=nombre] .asistente{justify-content:center}
+body[data-escucha=dormido] .orbe[aria-pressed=true]{animation:respira 3.2s ease-in-out infinite}
+body[data-escucha=atento] .orbe,body[data-escucha=respuesta] .orbe{border-color:var(--plasma);animation:latido-plasma .8s ease-in-out infinite}
+body[data-escucha=atento] .orbe svg,body[data-escucha=respuesta] .orbe svg{color:var(--plasma)}
+body[data-escucha=ocupado] .orbe{border-color:var(--warn)}
+body[data-escucha=ocupado] .orbe svg{color:var(--warn)}
+@keyframes respira{50%{box-shadow:0 0 0 9px color-mix(in srgb,var(--ok) 10%,transparent),0 0 24px color-mix(in srgb,var(--ok) 25%,transparent)}}
+@keyframes latido-plasma{50%{box-shadow:0 0 0 14px color-mix(in srgb,var(--plasma) 25%,transparent),0 0 40px color-mix(in srgb,var(--plasma) 55%,transparent)}}
+@media (prefers-reduced-motion:reduce){.orbe{animation:none!important}}
+.fila-btn .confirmar{flex:2 1 0}
+.fila-btn.tres > .nombre-ia{flex:1 1 9rem}

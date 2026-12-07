@@ -160,26 +160,27 @@
           <h2 id="t-voz">Control por voz</h2>
           <span id="voz-estado" class="estado-ctrl" data-estado="DESARMADO">DESARMADO</span>
         </div>
-        <p class="nota mt-0">Activa la escucha una vez y habla con normalidad: «avanza un poco», «gira la cabina a la izquierda». Te preguntaré si lo hago y respondes «sí» o «no». «Detente» funciona al instante.</p>
+        <p class="nota mt-0">No tienes que tocar nada: el asistente se llama <strong data-nombre-asistente>Titán</strong>. Di su nombre y la orden, por ejemplo «<span data-nombre-asistente>Titán</span>, mueve el carrito a la izquierda». Cuando te quedas callado 2 segundos, lo hace y te responde. «Alto» o «detente» detiene al instante, sin decir el nombre.</p>
 
         <div class="asistente">
-          <button id="voz-escucha" class="orbe" type="button" aria-pressed="false" aria-describedby="voz-privacidad">
+          <button id="voz-escucha" class="orbe" type="button" aria-pressed="false" aria-describedby="voz-privacidad" title="Pausar o reanudar el asistente">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8"/></svg>
-            <span id="voz-escucha-txt">Activar escucha</span>
+            <span id="voz-escucha-txt">Iniciando…</span>
           </button>
           <div class="onda-caja">
             <canvas id="voz-onda" class="onda" aria-hidden="true"></canvas>
             <span id="voz-tiempo" class="tiempo">—</span>
           </div>
         </div>
-        <p id="voz-burbuja" class="burbuja" role="status" aria-live="polite">Pulsa «Activar escucha» para empezar.</p>
+        <p id="voz-burbuja" class="burbuja" role="status" aria-live="polite">Inicia sesión y el asistente empezará a escuchar solo.</p>
 
         <div class="fila-btn tres">
-          <button id="voz-cancelar" class="key" type="button" disabled><span>Cancelar</span></button>
+          <label class="nombre-ia"><span>Nombre del asistente</span><input id="voz-nombre" class="form-control form-control-sm" type="text" maxlength="20" autocomplete="off" spellcheck="false"></label>
           <label class="sel-ia"><span class="visually-hidden">Proveedor de IA</span><select id="voz-proveedor" class="form-select form-select-sm" aria-label="Proveedor de IA"></select></label>
         </div>
         <label class="interruptor"><input type="checkbox" role="switch" id="sw-voz-hablar" checked><span class="riel" aria-hidden="true"></span><span>Responder en voz alta</span></label>
-        <p id="voz-privacidad" class="nota">🔒 Mientras la escucha está activa, cada frase que digas se envía al proveedor externo elegido (Google o Groq) para interpretarla; no se guarda. No la dejes activa cerca de otras personas.</p>
+        <label class="interruptor"><input type="checkbox" role="switch" id="sw-voz-confirmar"><span class="riel" aria-hidden="true"></span><span>Preguntar «¿lo hago?» antes de mover (responde «sí» o «no»)</span></label>
+        <p id="voz-privacidad" class="nota"></p>
 
         <div class="segmento" role="group" aria-label="Modo de envío por voz">
           <button type="button" data-voz-modo="local" aria-pressed="true">Simulación local</button>
@@ -194,7 +195,10 @@
             <div class="res-fila"><span>Acción</span><strong id="voz-accion">—</strong></div>
             <div class="res-fila"><span>Duración</span><strong id="voz-duracion">—</strong></div>
           </div>
-          <button id="voz-confirmar" class="confirmar" type="button" disabled>Confirmar (o di «sí»)</button>
+          <div class="fila-btn tres">
+            <button id="voz-confirmar" class="confirmar" type="button" disabled>Confirmar (o di «sí»)</button>
+            <button id="voz-cancelar" class="key" type="button" disabled><span>Cancelar</span></button>
+          </div>
         </div>
 
         <div class="fila-btn">
@@ -207,7 +211,7 @@
 
         <details class="texto-prueba manual">
           <summary>Modo manual (Grabar / Finalizar)</summary>
-          <p class="nota">Por si prefieres grabar a mano una sola orden. Apaga la escucha continua para usarlo.</p>
+          <p class="nota">Por si prefieres grabar a mano una sola orden. Pausa el asistente (botón redondo) para usarlo.</p>
           <div class="fila-btn tres">
             <button id="voz-grabar" class="key" type="button"><span>● Grabar</span></button>
             <button id="voz-finalizar" class="key go" type="button" disabled><span>Finalizar</span></button>
@@ -228,20 +232,20 @@
       <section class="panel" aria-labelledby="t-frases">
         <h2 id="t-frases">Ejemplos de órdenes</h2>
         <table class="table table-sm table-borderless guia">
-          <thead><tr><th scope="col">Di algo como…</th><th scope="col">Código real</th><th scope="col">Acción</th></tr></thead>
+          <thead><tr><th scope="col">Di «<span data-nombre-asistente>Titán</span>,» y luego…</th><th scope="col">Código real</th><th scope="col">Acción</th></tr></thead>
           <tbody>
             <tr><th scope="row">«Avanza un poco»</th><td><code>AVANZAR</code></td><td>Avanzar</td></tr>
             <tr><th scope="row">«Muévete hacia atrás»</th><td><code>RETROCEDER</code></td><td>Retroceder</td></tr>
-            <tr><th scope="row">«Gira a la izquierda» / «a la derecha»</th><td><code>GIRAR_IZQUIERDA</code> / <code>GIRAR_DERECHA</code></td><td>Girar orugas</td></tr>
+            <tr><th scope="row">«Mueve el carrito a la izquierda» / «gira a la derecha»</th><td><code>GIRAR_IZQUIERDA</code> / <code>GIRAR_DERECHA</code></td><td>Girar orugas</td></tr>
             <tr><th scope="row">«Gira la cabina a la izquierda» / «derecha»</th><td><code>CERRAR_PALA</code> / <code>ABRIR_PALA</code></td><td>Girar cabina</td></tr>
             <tr><th scope="row">«Levanta el brazo» / «Sube la pala»</th><td><code>SUBIR_BRAZO</code></td><td>Subir la pala</td></tr>
             <tr><th scope="row">«Baja la cuchara»</th><td><code>BAJAR_BRAZO</code></td><td>Bajar la pala</td></tr>
             <tr><th scope="row">«Enciende / apaga la luz»</th><td><code>LUZ_ENCENDER</code> / <code>LUZ_APAGAR</code></td><td>Luz</td></tr>
             <tr><th scope="row">«Silencia» / «activa el sonido»</th><td><code>SILENCIO_ACTIVAR</code> / <code>SILENCIO_DESACTIVAR</code></td><td>Sonido</td></tr>
-            <tr><th scope="row">«Detente» / «alto»</th><td><code>DETENER</code></td><td>Detener</td></tr>
+            <tr><th scope="row">«Alto» / «detente» <em>(sin el nombre)</em></th><td><code>DETENER</code></td><td>Detener al instante, sin IA</td></tr>
           </tbody>
         </table>
-        <p class="nota">Se rechazan sin mover nada: negaciones («no avances»), varias órdenes a la vez, frases ambiguas, conversación, silencio y códigos inventados. Los movimientos duran entre 0.5 y 1 s y luego se detienen solos.</p>
+        <p class="nota">Si no dices el nombre, el asistente no hace caso (excepto «alto»). Se rechazan sin mover nada: negaciones («no avances»), varias órdenes a la vez, frases ambiguas, conversación, silencio y códigos inventados. Los movimientos duran entre 0.5 y 1 s y luego se detienen solos.</p>
       </section>
     </section>
 
@@ -288,7 +292,7 @@
           <dt>Último evento WSS</dt><dd id="voz-wss" data-ok="">—</dd>
           <dt>Movimiento activo</dt><dd id="voz-activo">—</dd>
         </dl>
-        <p class="nota">Transcripción → propuesta de IA → tu confirmación → solicitud HTTP aceptada → evento WSS. Ninguno confirma ejecución física.</p>
+        <p class="nota">Nombre → orden → IA → validación con el catálogo → solicitud HTTP aceptada → evento WSS. Ninguno confirma ejecución física.</p>
       </section>
 
       <details id="simulador" class="panel" data-pagina="sensorial">

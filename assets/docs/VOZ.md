@@ -1,12 +1,20 @@
 # Control por voz con IA (práctica 5.3)
 
-Modo conversación: el usuario activa la escucha una vez; la detección de voz por energía (umbral = 3.5 × ruido de fondo medido al inicio) corta cada frase tras 0.9 s de silencio (máx. 8 s). La app responde con la voz del navegador y pausa la escucha mientras habla. La confirmación se hace diciendo «sí» / «no» (`POST /voice/confirm`: el servidor solo transcribe y decide con reglas fijas; una frase larga cuenta como orden nueva). DETENER se ejecuta sin preguntar porque detener siempre es seguro. El modo manual (Grabar / Finalizar) sigue disponible.
+Asistente con nombre (estilo «Alexa»), sin tocar nada: al entrar a «Voz · IA» con sesión iniciada, el micrófono empieza a escuchar solo. El asistente se llama **Titán** (se cambia en la página). Solo atiende cuando oye su nombre: «Titán, mueve el carrito a la izquierda». La orden termina cuando te quedas callado **2 s**; entonces la IA la interpreta, se valida con el catálogo real, se ejecuta (pulso corto + DETENER automático) y responde en voz alta. Luego vuelve a esperar su nombre.
+- **«Alto» / «detente» / «stop»** detiene al instante **sin** decir el nombre y sin IA.
+- Si solo dices «Titán», espera la orden hasta 6 s.
+- Opcional: interruptor «Preguntar ¿lo hago? antes de mover» (responde «sí» / «no» sin decir el nombre).
+- El botón redondo pausa o reanuda el asistente (se recuerda al recargar).
+- Detección del nombre: reconocimiento de voz del navegador (Chrome, Edge, Safari, Chrome Android). En Chrome ese servicio es de Google. Solo el texto de la orden (lo que sigue al nombre) llega a Gemini/Groq, así se gasta muy poca cuota gratuita.
+- Navegadores sin reconocimiento (Firefox): modo audio; cada frase va como audio a la IA y solo se obedece si la transcripción trae el nombre (más consumo).
+- La primera vez el navegador pide permiso de micrófono; si lo bloquea, basta tocar la página una vez.
+- Cuota agotada (429) o sesión inválida → ERROR y **Rearmar** a mano. Fallos momentáneos (red, timeout) → se descarta la orden y sigue escuchando.
 
-Flujo: micrófono → `POST /voice/interpret` (servicio auxiliar en EC2) → Gemini o Groq → propuesta JSON → validación (Pydantic en el servidor y otra vez en el navegador) → **confirmación** → `POST /movimiento` (API existente) → evento WSS.
+Flujo: nombre → orden → `POST /voice/interpret` (servicio auxiliar en EC2) → Gemini o Groq → propuesta JSON → validación (Pydantic en el servidor y otra vez en el navegador) → ejecución directa (o confirmación si está activada) → `POST /movimiento` (API existente) → evento WSS.
 La IA **propone**; nunca ejecuta, ni genera rutas, SQL o código.
 
 ## Frases y códigos reales
-| Di algo como… | Código real | Acción física en esta excavadora |
+| «Titán,» y luego… | Código real | Acción física en esta excavadora |
 |---|---|---|
 | «Avanza un poco» | `AVANZAR` | Avanzar |
 | «Muévete hacia atrás» | `RETROCEDER` | Retroceder |
@@ -18,7 +26,7 @@ La IA **propone**; nunca ejecuta, ni genera rutas, SQL o código.
 | «Baja la cuchara» | `BAJAR_BRAZO` | Bajar la pala |
 | «Enciende / apaga la luz» | `LUZ_ENCENDER` / `LUZ_APAGAR` | Luz |
 | «Silencia» / «activa el sonido» | `SILENCIO_ACTIVAR` / `SILENCIO_DESACTIVAR` | Sonido |
-| «Detente», «alto» | `DETENER` | Detener |
+| «Alto», «detente» (sin el nombre) | `DETENER` | Detener al instante, sin IA |
 
 El ejemplo del enunciado («ELEVAR_BRAZO», «DESCENDER_CUCHARA», «PARADA_GENERAL») no existe en el catálogo: se usan los códigos reales. DEMO nunca se ofrece a la IA.
 
