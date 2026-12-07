@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0a1030">
   <title>Control Sensorial IoT</title>
-  <meta name="description" content="Control de la excavadora IoT con el giroscopio y el acelerómetro del teléfono.">
+  <meta name="description" content="Control de la excavadora IoT con el giroscopio y el acelerómetro del teléfono, o por voz.">
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&display=swap">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
   <script type="importmap">{ "imports": { "three": "./assets/vendor/three/three.module.min.js" } }</script>
-  <link rel="stylesheet" href="./assets/css/styles.css?v=18">
+  <link rel="stylesheet" href="./assets/css/styles.css?v=19">
   <script>document.documentElement.setAttribute('data-bs-theme', matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');</script>
 </head>
 <body data-modo="local" data-simulador="false">
@@ -24,76 +24,35 @@
       <img src="./assets/favicon.svg" alt="" width="34" height="34">
       <div class="brand-t">
         <h1>Control Sensorial IoT</h1>
-        <p>Giroscopio y acelerómetro · Excavadora</p>
+        <p>Giroscopio, acelerómetro y voz · Excavadora</p>
       </div>
     </div>
     <nav class="nav-vistas" aria-label="Páginas">
       <a href="#sensorial">Sensorial</a>
       <a href="#ia">Voz · IA</a>
     </nav>
+    <button id="open-access" type="button" aria-haspopup="dialog" aria-label="Iniciar sesión">
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+      <span id="acceso-txt">Acceso</span>
+    </button>
     <div class="chips" role="group" aria-label="Estado de los servicios">
-      <div class="chip" id="p-ia" data-estado="inactivo"><i class="led" aria-hidden="true"></i><div class="t"><span class="lbl">IA (voz)</span><strong class="valor"></strong></div></div>
-      <div class="chip" id="p-sensores" data-estado="inactivo"><i class="led" aria-hidden="true"></i><div class="t"><span class="lbl">Sensores</span><strong class="valor"></strong></div></div>
-      <div class="chip" id="p-wss" data-estado="inactivo"><i class="led" aria-hidden="true"></i><div class="t"><span class="lbl">WebSocket WSS</span><strong class="valor"></strong></div></div>
-      <div class="chip" id="p-api" data-estado="inactivo"><i class="led" aria-hidden="true"></i><div class="t"><span class="lbl">Servidor AWS</span><strong class="valor"></strong></div></div>
-      <div class="chip" id="p-rds" data-estado="inactivo"><i class="led" aria-hidden="true"></i><div class="t"><span class="lbl">Amazon RDS</span><strong class="valor"></strong></div></div>
+      <div class="chip" id="p-sensores" data-estado="inactivo" data-pagina="sensorial"><i class="led" aria-hidden="true"></i><div class="t"><span class="lbl">Sensores</span><strong class="valor"></strong></div></div>
+      <div class="chip" id="p-ia" data-estado="inactivo" data-pagina="ia"><i class="led" aria-hidden="true"></i><div class="t"><span class="lbl">IA</span><strong class="valor"></strong></div></div>
+      <div class="chip" id="p-wss" data-estado="inactivo"><i class="led" aria-hidden="true"></i><div class="t"><span class="lbl">WSS</span><strong class="valor"></strong></div></div>
+      <div class="chip" id="p-api" data-estado="inactivo"><i class="led" aria-hidden="true"></i><div class="t"><span class="lbl">AWS</span><strong class="valor"></strong></div></div>
+      <div class="chip" id="p-rds" data-estado="inactivo"><i class="led" aria-hidden="true"></i><div class="t"><span class="lbl">RDS</span><strong class="valor"></strong></div></div>
     </div>
   </header>
 
   <main class="rejilla">
+    <!-- ===================== Página Sensorial ===================== -->
     <section class="col-control" data-pagina="sensorial">
-      <!-- Teléfono, brújula y nivel -->
       <section id="panel-telefono" class="panel" aria-labelledby="t-tel" tabindex="-1">
         <div class="panel-cab">
-          <h2 id="t-tel">Movimiento del teléfono</h2>
-          <span class="insignia-sim">SIMULADOR · datos sintéticos</span>
+          <h2 id="t-tel">Control con el teléfono</h2>
+          <span class="insignia-sim">SIMULADOR</span>
         </div>
-        <div class="vistas">
-          <figure class="vista">
-            <div class="escena" aria-hidden="true">
-              <div id="telefono" class="telefono">
-                <span class="eje ex">X</span><span class="eje ey">Y</span><span class="camara"></span>
-              </div>
-            </div>
-            <figcaption>Inclinación <strong id="v-beta">—</strong> · lateral <strong id="v-gamma">—</strong></figcaption>
-          </figure>
-          <figure class="vista">
-            <svg viewBox="0 0 120 120" class="instrumento" role="img" aria-label="Brújula relativa a la posición neutral">
-              <circle cx="60" cy="60" r="54" class="aro"/>
-              <path id="zona-cabina" class="zona"/>
-              <text x="60" y="16" class="marca">N</text>
-              <g id="aguja"><path d="M60 14 L66 60 L60 54 L54 60 Z" class="aguja"/><circle cx="60" cy="60" r="4" class="centro"/></g>
-            </svg>
-            <figcaption>Rotación (girar) <strong id="v-alpha">—</strong></figcaption>
-          </figure>
-          <figure class="vista">
-            <svg viewBox="0 0 120 120" class="instrumento" role="img" aria-label="Nivel de inclinación con zona neutral">
-              <circle cx="60" cy="60" r="54" class="aro"/>
-              <circle id="zona-orugas" cx="60" cy="60" r="9" class="zona"/>
-              <line x1="60" y1="10" x2="60" y2="110" class="guia-l"/><line x1="10" y1="60" x2="110" y2="60" class="guia-l"/>
-              <text x="60" y="22" class="marca">▲</text>
-              <circle id="burbuja" cx="60" cy="60" r="7" class="burbuja"/>
-            </svg>
-            <figcaption>Nivel · el círculo es la zona neutral</figcaption>
-          </figure>
-        </div>
-        <p id="gesto" class="gesto" role="status" data-activo="false">Activa los sensores</p>
 
-        <div class="lecturas" aria-label="Lecturas en vivo">
-          <div><span>alpha (Z)</span><strong id="l-alpha">—</strong><small>°</small></div>
-          <div><span>beta (X)</span><strong id="l-beta">—</strong><small>°</small></div>
-          <div><span>gamma (Y)</span><strong id="l-gamma">—</strong><small>°</small></div>
-          <div><span>acel. X</span><strong id="l-ax">—</strong><small>m/s²</small></div>
-          <div><span>acel. Y</span><strong id="l-ay">—</strong><small>m/s²</small></div>
-          <div><span>acel. Z</span><strong id="l-az">—</strong><small>m/s²</small></div>
-          <div class="ancho"><span>vertical del mundo</span><strong id="l-vert">—</strong><small>m/s²</small></div>
-          <div class="ancho"><span>aceleración</span><strong id="l-origen" class="peq">—</strong></div>
-        </div>
-      </section>
-
-      <!-- Controles -->
-      <section class="panel" aria-labelledby="t-ctl">
-        <h2 id="t-ctl">Controles</h2>
         <div class="fila-btn">
           <button id="btn-sensores" class="key go" type="button">
             <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg>
@@ -105,20 +64,51 @@
           <button type="button" data-modo="local" aria-pressed="true">Simulación local</button>
           <button type="button" data-modo="real" aria-pressed="false">Envío real</button>
         </div>
+
+        <div class="vistas">
+          <figure class="vista">
+            <div class="escena" aria-hidden="true">
+              <div id="telefono" class="telefono">
+                <span class="eje ex">X</span><span class="eje ey">Y</span><span class="camara"></span>
+              </div>
+            </div>
+            <figcaption>Incl. <strong id="v-beta">—</strong> · lat. <strong id="v-gamma">—</strong></figcaption>
+          </figure>
+          <figure class="vista">
+            <svg viewBox="0 0 120 120" class="instrumento" role="img" aria-label="Brújula relativa a la posición neutral">
+              <circle cx="60" cy="60" r="54" class="aro"/>
+              <path id="zona-cabina" class="zona"/>
+              <text x="60" y="16" class="marca">N</text>
+              <g id="aguja"><path d="M60 14 L66 60 L60 54 L54 60 Z" class="aguja"/><circle cx="60" cy="60" r="4" class="centro"/></g>
+            </svg>
+            <figcaption>Rotación <strong id="v-alpha">—</strong></figcaption>
+          </figure>
+          <figure class="vista">
+            <svg viewBox="0 0 120 120" class="instrumento" role="img" aria-label="Nivel de inclinación con zona neutral">
+              <circle cx="60" cy="60" r="54" class="aro"/>
+              <circle id="zona-orugas" cx="60" cy="60" r="9" class="zona"/>
+              <line x1="60" y1="10" x2="60" y2="110" class="guia-l"/><line x1="10" y1="60" x2="110" y2="60" class="guia-l"/>
+              <text x="60" y="22" class="marca">▲</text>
+              <circle id="burbuja" cx="60" cy="60" r="7" class="burbuja"/>
+            </svg>
+            <figcaption>Nivel</figcaption>
+          </figure>
+        </div>
+        <p id="gesto" class="gesto" role="status" data-activo="false">Activa los sensores</p>
+
         <button id="btn-mantener" class="mantener" type="button" data-presionado="false" aria-describedby="ayuda-mantener">
           <span class="nm">Mantener para mover</span>
-          <span class="sub">Suelta para detener</span>
+          <span class="sub" id="ayuda-mantener">Inclina, rota o sacude el teléfono · suelta para detener (teclado: Espacio)</span>
         </button>
-        <p id="ayuda-mantener" class="nota">Mantén presionado con el pulgar mientras inclinas, rotas o sacudes el teléfono. Al soltar se detiene. Con teclado: mantén Espacio.</p>
-        <h3 class="sub-t">Joystick 2 · mantener presionado</h3>
+
+        <h3 class="sub-t">Brazo y giro · mantén presionado</h3>
         <div class="cruceta" role="group" aria-label="Subir y bajar brazo, girar izquierda y derecha">
-          <button class="key hold" type="button" data-mantener="pala_subir" style="grid-area:arr"><span>Subir brazo ↑</span></button>
-          <button class="key hold" type="button" data-mantener="cabina_izquierda" style="grid-area:izq"><span>↺ Girar izq.</span></button>
-          <button class="key hold" type="button" data-mantener="cabina_derecha" style="grid-area:der"><span>Girar der. ↻</span></button>
-          <button class="key hold" type="button" data-mantener="pala_bajar" style="grid-area:aba"><span>Bajar brazo ↓</span></button>
+          <button class="key hold" type="button" data-mantener="cabina_izquierda"><span>↺ Girar izq.</span></button>
+          <button class="key hold" type="button" data-mantener="pala_subir"><span>Subir brazo ↑</span></button>
+          <button class="key hold" type="button" data-mantener="pala_bajar"><span>Bajar brazo ↓</span></button>
+          <button class="key hold" type="button" data-mantener="cabina_derecha"><span>Girar der. ↻</span></button>
         </div>
-        <p class="nota">Alternativa sencilla a rotar o sacudir el teléfono: se mueve mientras lo mantienes y se detiene al soltar.</p>
-        <h3 class="sub-t">Mecanismos restantes</h3>
+
         <div class="fila-btn tres">
           <button class="key" type="button" data-accion="luz"><span>💡 Luz</span></button>
           <button class="key" type="button" data-accion="silencio"><span>🔇 Silencio</span></button>
@@ -131,37 +121,31 @@
           </button>
           <button id="btn-rearme" class="key rearme" type="button" hidden><span>Rearmar</span></button>
         </div>
-      </section>
 
-      <!-- Guía -->
-      <section class="panel" aria-labelledby="t-guia">
-        <h2 id="t-guia">Guía de movimientos</h2>
-        <table class="table table-sm table-borderless guia">
-          <thead><tr><th scope="col">Movimiento del teléfono</th><th scope="col">Acción</th><th scope="col">Sensor</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">↗ Inclinar hacia delante</th><td>Adelante</td><td>beta</td></tr>
-            <tr><th scope="row">↙ Inclinar hacia atrás</th><td>Retroceder</td><td>beta</td></tr>
-            <tr><th scope="row">⬅ Inclinar a la izquierda</th><td>Girar brazo izquierda</td><td>gamma</td></tr>
-            <tr><th scope="row">➡ Inclinar a la derecha</th><td>Girar brazo derecha</td><td>gamma</td></tr>
-            <tr><th scope="row">↺ Girar el teléfono a la izquierda, como un volante acostado</th><td>Girar izquierda<br><small>o botón «↺ Girar izq.»</small></td><td>alpha</td></tr>
-            <tr><th scope="row">↻ Girar el teléfono a la derecha</th><td>Girar derecha<br><small>o botón «Girar der. ↻»</small></td><td>alpha</td></tr>
-            <tr><th scope="row">⇡ Subir el teléfono de golpe</th><td>Subir brazo (1 s)<br><small>o botón «Subir brazo ↑»</small></td><td>acelerómetro</td></tr>
-            <tr><th scope="row">⇣ Bajar el teléfono de golpe</th><td>Bajar brazo (1 s)<br><small>o botón «Bajar brazo ↓»</small></td><td>acelerómetro</td></tr>
-            <tr><th scope="row">▢ Volver a la posición neutral</th><td>Detener</td><td>—</td></tr>
-          </tbody>
-        </table>
+        <details class="plegable">
+          <summary>Lecturas en vivo de los sensores</summary>
+          <div class="lecturas" aria-label="Lecturas en vivo">
+            <div><span>alpha (Z)</span><strong id="l-alpha">—</strong><small>°</small></div>
+            <div><span>beta (X)</span><strong id="l-beta">—</strong><small>°</small></div>
+            <div><span>gamma (Y)</span><strong id="l-gamma">—</strong><small>°</small></div>
+            <div><span>acel. X</span><strong id="l-ax">—</strong><small>m/s²</small></div>
+            <div><span>acel. Y</span><strong id="l-ay">—</strong><small>m/s²</small></div>
+            <div><span>acel. Z</span><strong id="l-az">—</strong><small>m/s²</small></div>
+            <div class="ancho"><span>vertical del mundo</span><strong id="l-vert">—</strong><small>m/s²</small></div>
+            <div class="ancho"><span>aceleración</span><strong id="l-origen" class="peq">—</strong></div>
+          </div>
+        </details>
       </section>
     </section>
-
 
     <!-- ===================== Página IA: control por voz ===================== -->
     <section class="col-control" data-pagina="ia" hidden>
       <section class="panel" aria-labelledby="t-voz">
         <div class="panel-cab">
-          <h2 id="t-voz">Control por voz</h2>
+          <h2 id="t-voz">Asistente de voz</h2>
           <span id="voz-estado" class="estado-ctrl" data-estado="DESARMADO">DESARMADO</span>
         </div>
-        <p class="nota mt-0">No tienes que tocar nada: el asistente se llama <strong data-nombre-asistente>Titán</strong>. Di su nombre y la orden, por ejemplo «<span data-nombre-asistente>Titán</span>, mueve el carrito a la izquierda». Cuando te quedas callado 2 segundos, lo hace y te responde. «Alto» o «detente» detiene al instante, sin decir el nombre.</p>
+        <p class="nota mt-0">Di «<strong data-nombre-asistente>Titán</strong>» y la orden, por ejemplo «<span data-nombre-asistente>Titán</span>, avanza un poco». «Alto» detiene al instante.</p>
 
         <div class="asistente">
           <button id="voz-escucha" class="orbe" type="button" aria-pressed="false" aria-describedby="voz-privacidad" title="Pausar o reanudar el asistente">
@@ -175,14 +159,6 @@
         </div>
         <p id="voz-burbuja" class="burbuja" role="status" aria-live="polite">Inicia sesión y el asistente empezará a escuchar solo.</p>
 
-        <div class="fila-btn tres">
-          <label class="nombre-ia"><span>Nombre del asistente</span><input id="voz-nombre" class="form-control form-control-sm" type="text" maxlength="20" autocomplete="off" spellcheck="false"></label>
-          <label class="sel-ia"><span class="visually-hidden">Proveedor de IA</span><select id="voz-proveedor" class="form-select form-select-sm" aria-label="Proveedor de IA"></select></label>
-        </div>
-        <label class="interruptor"><input type="checkbox" role="switch" id="sw-voz-hablar" checked><span class="riel" aria-hidden="true"></span><span>Responder en voz alta</span></label>
-        <label class="interruptor"><input type="checkbox" role="switch" id="sw-voz-confirmar"><span class="riel" aria-hidden="true"></span><span>Preguntar «¿lo hago?» antes de mover (responde «sí» o «no»)</span></label>
-        <p id="voz-privacidad" class="nota"></p>
-
         <div class="segmento" role="group" aria-label="Modo de envío por voz">
           <button type="button" data-voz-modo="local" aria-pressed="true">Simulación local</button>
           <button type="button" data-voz-modo="real" aria-pressed="false">Envío real</button>
@@ -192,7 +168,7 @@
           <div class="res-fila"><span>Instrucción reconocida</span><strong id="voz-transcripcion">—</strong></div>
           <p id="voz-rechazo" class="rechazo" role="status" hidden></p>
           <div id="voz-propuesta" class="propuesta" hidden>
-            <div class="res-fila"><span>Código real propuesto</span><strong><code id="voz-codigo">—</code> · id <span id="voz-id">—</span></strong></div>
+            <div class="res-fila"><span>Código real</span><strong><code id="voz-codigo">—</code> · id <span id="voz-id">—</span></strong></div>
             <div class="res-fila"><span>Acción</span><strong id="voz-accion">—</strong></div>
             <div class="res-fila"><span>Duración</span><strong id="voz-duracion">—</strong></div>
           </div>
@@ -210,18 +186,28 @@
           <button id="voz-rearme" class="key rearme" type="button" hidden><span>Rearmar</span></button>
         </div>
 
-        <details class="texto-prueba manual">
+        <details class="plegable">
+          <summary>Ajustes del asistente</summary>
+          <div class="fila-btn tres">
+            <label class="nombre-ia"><span>Nombre del asistente</span><input id="voz-nombre" class="form-control form-control-sm" type="text" maxlength="20" autocomplete="off" spellcheck="false"></label>
+            <label class="sel-ia"><span class="visually-hidden">Proveedor de IA</span><select id="voz-proveedor" class="form-select form-select-sm" aria-label="Proveedor de IA"></select></label>
+          </div>
+          <label class="interruptor"><input type="checkbox" role="switch" id="sw-voz-hablar" checked><span class="riel" aria-hidden="true"></span><span>Responder en voz alta</span></label>
+          <label class="interruptor"><input type="checkbox" role="switch" id="sw-voz-confirmar"><span class="riel" aria-hidden="true"></span><span>Preguntar «¿lo hago?» antes de mover</span></label>
+          <p id="voz-privacidad" class="nota"></p>
+        </details>
+
+        <details class="plegable manual">
           <summary>Modo manual (Grabar / Finalizar)</summary>
-          <p class="nota">Por si prefieres grabar a mano una sola orden. Pausa el asistente (botón redondo) para usarlo.</p>
+          <p class="nota mt-0">Pausa el asistente (botón redondo) para grabar a mano una sola orden.</p>
           <div class="fila-btn tres">
             <button id="voz-grabar" class="key" type="button"><span>● Grabar</span></button>
             <button id="voz-finalizar" class="key go" type="button" disabled><span>Finalizar</span></button>
           </div>
         </details>
 
-        <details id="voz-texto-panel" class="texto-prueba">
-          <summary>Entrada de texto de prueba (sin micrófono)</summary>
-          <p class="nota">Solo para pruebas cuando no hay micrófono o se negó el permiso. El texto pasa por la misma IA y validación.</p>
+        <details id="voz-texto-panel" class="plegable">
+          <summary>Escribir una orden (sin micrófono)</summary>
           <form id="voz-texto-form" class="fila-btn">
             <label for="voz-texto" class="visually-hidden">Orden escrita</label>
             <input id="voz-texto" class="form-control" type="text" maxlength="200" placeholder="avanza un poco" autocomplete="off">
@@ -229,50 +215,12 @@
           </form>
         </details>
       </section>
-
-      <section class="panel" aria-labelledby="t-frases">
-        <h2 id="t-frases">Ejemplos de órdenes</h2>
-        <table class="table table-sm table-borderless guia">
-          <thead><tr><th scope="col">Di «<span data-nombre-asistente>Titán</span>,» y luego…</th><th scope="col">Código real</th><th scope="col">Acción</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">«Avanza un poco» / «adelante»</th><td><code>AVANZAR</code></td><td>Adelante</td></tr>
-            <tr><th scope="row">«Muévete hacia atrás»</th><td><code>RETROCEDER</code></td><td>Retroceder</td></tr>
-            <tr><th scope="row">«Gira el brazo a la izquierda» / «a la derecha»</th><td><code>GIRAR_IZQUIERDA</code> / <code>GIRAR_DERECHA</code></td><td>Girar brazo izquierda / derecha</td></tr>
-            <tr><th scope="row">«Gira a la izquierda» / «gira a la derecha»</th><td><code>CERRAR_PALA</code> / <code>ABRIR_PALA</code></td><td>Girar izquierda / derecha</td></tr>
-            <tr><th scope="row">«Sube el brazo» / «levanta el brazo»</th><td><code>SUBIR_BRAZO</code></td><td>Subir brazo</td></tr>
-            <tr><th scope="row">«Baja el brazo»</th><td><code>BAJAR_BRAZO</code></td><td>Bajar brazo</td></tr>
-            <tr><th scope="row">«Enciende / apaga la luz»</th><td><code>LUZ_ENCENDER</code> / <code>LUZ_APAGAR</code></td><td>Luz</td></tr>
-            <tr><th scope="row">«Silencia» / «activa el sonido»</th><td><code>SILENCIO_ACTIVAR</code> / <code>SILENCIO_DESACTIVAR</code></td><td>Sonido</td></tr>
-            <tr><th scope="row">«Alto» / «detente» <em>(sin el nombre)</em></th><td><code>DETENER</code></td><td>Detener al instante, sin IA</td></tr>
-          </tbody>
-        </table>
-        <p class="nota">Si no dices el nombre, el asistente no hace caso (excepto «alto»). Se rechazan sin mover nada: negaciones («no avances»), varias órdenes a la vez, frases ambiguas, conversación, silencio y códigos inventados. Los movimientos duran entre 0.5 y 1 s y luego se detienen solos.</p>
-      </section>
     </section>
 
+    <!-- ===================== Columna derecha: pantalla 3D y estado ===================== -->
     <aside class="col-panel">
-      <section class="panel" aria-labelledby="t-sesion">
-        <h2 id="t-sesion">Iniciar sesión</h2>
-        <form id="sesion-form" autocomplete="on">
-          <label for="correo" class="form-label">Correo</label>
-          <input id="correo" class="form-control" type="email" autocomplete="username" required>
-          <label for="clave" class="form-label mt-2">Contraseña</label>
-          <input id="clave" class="form-control" type="password" autocomplete="current-password" required>
-          <p id="sesion-error" class="error" role="alert"></p>
-          <div class="fila-btn">
-            <button id="btn-login" class="key go" type="submit"><span>Entrar</span></button>
-            <button id="btn-invitado" class="key" type="button"><span>Entrar como invitado</span></button>
-          </div>
-        </form>
-        <div id="sesion-info" hidden>
-          <p class="mb-2">Sesión: <strong id="sesion-nombre"></strong></p>
-          <button id="btn-salir" class="key mini" type="button"><span>Cerrar sesión</span></button>
-        </div>
-      </section>
-
       <section class="panel gemelo-panel" aria-labelledby="t-gemelo">
         <h2 id="t-gemelo">Gemelo digital 3D</h2>
-        <p class="nota mt-0 mb-2">En modo local el modelo simula cada orden; con envío real se mueve solo con los eventos WSS de la unidad (pose estimada).</p>
         <div id="gemelo-slot" class="gemelo-slot"></div>
       </section>
 
@@ -280,33 +228,76 @@
         <h2 id="t-estado">Estado del control</h2>
         <dl class="datos">
           <dt>Controlador</dt><dd><span id="estado-ctrl" class="estado-ctrl" data-estado="DESARMADO">DESARMADO</span></dd>
-          <dt>Comando solicitado</dt><dd id="cmd-solicitado">—</dd>
-          <dt>Aceptación HTTP</dt><dd id="cmd-http" data-ok="">—</dd>
-          <dt>Último evento WSS</dt><dd id="cmd-evento" data-ok="">—</dd>
-          <dt>Movimiento activo</dt><dd id="ctrl-activo">—</dd>
-          <dt>Requiere neutral</dt><dd id="ctrl-neutral">sí</dd>
-          <dt>Sacudidas</dt><dd id="estado-sacudida">sin calibrar</dd>
-          <dt>Luz (estimado)</dt><dd id="estado-luz">encendida · sonido activo</dd>
+          <dt>Comando</dt><dd id="cmd-solicitado">—</dd>
+          <dt>HTTP</dt><dd id="cmd-http" data-ok="">—</dd>
+          <dt>Evento WSS</dt><dd id="cmd-evento" data-ok="">—</dd>
         </dl>
-        <p class="nota">Un evento WSS indica que el servidor registró y difundió la orden; <strong>no</strong> confirma ejecución física.</p>
+        <details class="plegable">
+          <summary>Más datos</summary>
+          <dl class="datos">
+            <dt>Movimiento activo</dt><dd id="ctrl-activo">—</dd>
+            <dt>Requiere neutral</dt><dd id="ctrl-neutral">sí</dd>
+            <dt>Sacudidas</dt><dd id="estado-sacudida">sin calibrar</dd>
+            <dt>Luz (estimado)</dt><dd id="estado-luz">encendida · sonido activo</dd>
+          </dl>
+          <p class="nota">Un evento WSS indica que el servidor registró y difundió la orden; no confirma ejecución física.</p>
+        </details>
       </section>
 
       <section class="panel" aria-labelledby="t-estado-voz" data-pagina="ia" hidden>
         <h2 id="t-estado-voz">Estado de la orden</h2>
         <dl class="datos">
           <dt>Latencia IA</dt><dd id="voz-latencia">—</dd>
-          <dt>Aceptación HTTP</dt><dd id="voz-http" data-ok="">—</dd>
-          <dt>Último evento WSS</dt><dd id="voz-wss" data-ok="">—</dd>
-          <dt>Movimiento activo</dt><dd id="voz-activo">—</dd>
+          <dt>HTTP</dt><dd id="voz-http" data-ok="">—</dd>
+          <dt>Evento WSS</dt><dd id="voz-wss" data-ok="">—</dd>
+          <dt>Movimiento</dt><dd id="voz-activo">—</dd>
         </dl>
-        <p class="nota">Nombre → orden → IA → validación con el catálogo → solicitud HTTP aceptada → evento WSS. Ninguno confirma ejecución física.</p>
       </section>
+    </aside>
+
+    <!-- ===================== Secciones plegables ===================== -->
+    <div class="mas">
+      <details class="panel" data-pagina="sensorial">
+        <summary>Guía de movimientos</summary>
+        <table class="table table-sm table-borderless guia">
+          <thead><tr><th scope="col">Movimiento del teléfono</th><th scope="col">Acción</th><th scope="col">Sensor</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">↗ Inclinar hacia delante</th><td>Avanzar</td><td>beta</td></tr>
+            <tr><th scope="row">↙ Inclinar hacia atrás</th><td>Retroceder</td><td>beta</td></tr>
+            <tr><th scope="row">⬅ Inclinar a la izquierda</th><td>Girar brazo izquierda</td><td>gamma</td></tr>
+            <tr><th scope="row">➡ Inclinar a la derecha</th><td>Girar brazo derecha</td><td>gamma</td></tr>
+            <tr><th scope="row">↺ Girar el teléfono a la izquierda</th><td>Girar izquierda</td><td>alpha</td></tr>
+            <tr><th scope="row">↻ Girar el teléfono a la derecha</th><td>Girar derecha</td><td>alpha</td></tr>
+            <tr><th scope="row">⇡ Subir el teléfono de golpe</th><td>Subir brazo (1 s)</td><td>acelerómetro</td></tr>
+            <tr><th scope="row">⇣ Bajar el teléfono de golpe</th><td>Bajar brazo (1 s)</td><td>acelerómetro</td></tr>
+            <tr><th scope="row">▢ Volver a la posición neutral</th><td>Detener</td><td>—</td></tr>
+          </tbody>
+        </table>
+      </details>
+
+      <details class="panel" data-pagina="ia">
+        <summary>Ejemplos de órdenes</summary>
+        <table class="table table-sm table-borderless guia">
+          <thead><tr><th scope="col">Di «<span data-nombre-asistente>Titán</span>,» y luego…</th><th scope="col">Código real</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">«Avanza un poco» / «adelante»</th><td><code>AVANZAR</code></td></tr>
+            <tr><th scope="row">«Muévete hacia atrás»</th><td><code>RETROCEDER</code></td></tr>
+            <tr><th scope="row">«Gira el brazo a la izquierda / derecha»</th><td><code>GIRAR_IZQUIERDA</code> / <code>GIRAR_DERECHA</code></td></tr>
+            <tr><th scope="row">«Gira a la izquierda / derecha»</th><td><code>CERRAR_PALA</code> / <code>ABRIR_PALA</code></td></tr>
+            <tr><th scope="row">«Sube el brazo» / «baja el brazo»</th><td><code>SUBIR_BRAZO</code> / <code>BAJAR_BRAZO</code></td></tr>
+            <tr><th scope="row">«Enciende / apaga la luz»</th><td><code>LUZ_ENCENDER</code> / <code>LUZ_APAGAR</code></td></tr>
+            <tr><th scope="row">«Silencia» / «activa el sonido»</th><td><code>SILENCIO_ACTIVAR</code> / <code>SILENCIO_DESACTIVAR</code></td></tr>
+            <tr><th scope="row">«Alto» / «detente» <em>(sin el nombre)</em></th><td><code>DETENER</code></td></tr>
+          </tbody>
+        </table>
+        <p class="nota">Sin el nombre no hace caso (excepto «alto»). Se rechazan negaciones, varias órdenes a la vez, frases ambiguas y códigos inventados. Cada movimiento dura de 0.5 a 1 s.</p>
+      </details>
 
       <details id="simulador" class="panel" data-pagina="sensorial">
         <summary>Simulador de escritorio</summary>
-        <p class="nota mt-2">Solo para probar la interfaz sin teléfono. Genera datos sintéticos y funciona únicamente en <strong>simulación local</strong>.</p>
+        <p class="nota mt-0">Para probar sin teléfono. Genera datos sintéticos y solo funciona en <strong>simulación local</strong>.</p>
         <label class="interruptor mt-2"><input type="checkbox" role="switch" id="sw-simulador"><span class="riel" aria-hidden="true"></span><span>Activar simulador</span></label>
-        <label class="interruptor mt-2"><input type="checkbox" role="switch" id="sw-sim-mantener" disabled><span class="riel" aria-hidden="true"></span><span>Mantener habilitación (solo simulador)</span></label>
+        <label class="interruptor mt-2"><input type="checkbox" role="switch" id="sw-sim-mantener" disabled><span class="riel" aria-hidden="true"></span><span>Mantener habilitación</span></label>
         <div class="sim">
           <label for="sim-alpha">alpha</label><input id="sim-alpha" type="range" min="-60" max="60" value="0"><output id="sim-alpha-v">0°</output>
           <label for="sim-beta">beta</label><input id="sim-beta" type="range" min="0" max="80" value="40"><output id="sim-beta-v">40°</output>
@@ -336,17 +327,63 @@
         <label class="interruptor mt-1"><input type="checkbox" role="switch" id="inv-gamma"><span class="riel" aria-hidden="true"></span><span>Invertir izquierda/derecha</span></label>
         <label class="interruptor mt-1"><input type="checkbox" role="switch" id="inv-alpha"><span class="riel" aria-hidden="true"></span><span>Invertir rotación</span></label>
       </details>
-    </aside>
 
-    <section class="col-consola panel" aria-labelledby="t-consola">
-      <h2 id="t-consola">Registro de actividad</h2>
-      <div id="consola" class="consola" role="log" aria-live="polite" tabindex="0"></div>
-    </section>
+      <details class="panel ancho2">
+        <summary>Registro de actividad</summary>
+        <div id="consola" class="consola" role="log" aria-live="polite" tabindex="0"></div>
+      </details>
+    </div>
   </main>
 
   <footer class="foot">Desarrollado por Leonardo Álvarez Pérez · 2026</footer>
 </div>
 
-<script type="module" src="./assets/js/app.js?v=18"></script>
+<dialog id="access" aria-labelledby="access-title">
+  <form id="login-form" autocomplete="on">
+    <h2 id="access-title">Iniciar sesión</h2>
+    <p class="rol-q" id="rol-q">¿Cómo vas a entrar?</p>
+    <div class="rol-pick" role="radiogroup" aria-labelledby="rol-q">
+      <button type="button" class="rol-op" role="radio" aria-checked="true" data-rol="ADMIN">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.2 7.8 8 9 4.8-1.2 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>
+        <b>Administrador</b><small>Gestiona todo</small>
+      </button>
+      <button type="button" class="rol-op" role="radio" aria-checked="false" data-rol="USUARIO">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+        <b>Cliente</b><small>Su excavadora</small>
+      </button>
+      <button type="button" class="rol-op" role="radio" aria-checked="false" data-rol="INVITADO">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        <b>Invitado</b><small>Sin cuenta</small>
+      </button>
+    </div>
+    <div id="login-campos">
+      <label for="login-correo" class="form-label">Correo</label>
+      <input id="login-correo" type="email" class="form-control" autocomplete="username" required>
+      <label for="login-pass" class="form-label mt-2">Contraseña</label>
+      <input id="login-pass" type="password" class="form-control" autocomplete="current-password" required>
+    </div>
+    <p id="login-invitado" class="note" hidden>No necesitas cuenta. Pulsa «Entrar como invitado» y podrás manejar la excavadora durante unos minutos. Solo una persona a la vez.</p>
+    <p id="login-error" class="login-error" role="alert"></p>
+    <div class="botones-dlg">
+      <button id="login-enviar" class="key go" type="submit">Entrar</button>
+      <button class="key go quiet" type="button" data-cerrar-dialogo>Cerrar</button>
+    </div>
+    <p class="note">La sesión solo se guarda en memoria: al recargar la página se solicita de nuevo. Sin sesión puedes probar todo en simulación local.</p>
+  </form>
+  <div id="sesion-info" hidden>
+    <h2>Tu sesión</h2>
+    <dl class="sesion-datos">
+      <dt>Nombre</dt><dd id="si-nombre"></dd>
+      <dt>Correo</dt><dd id="si-correo"></dd>
+      <dt>Rol</dt><dd id="si-rol"></dd>
+    </dl>
+    <div class="botones-dlg">
+      <button id="logout-btn" class="key go" type="button">Cerrar sesión</button>
+      <button class="key go quiet" type="button" data-cerrar-dialogo>Cerrar</button>
+    </div>
+  </div>
+</dialog>
+
+<script type="module" src="./assets/js/app.js?v=19"></script>
 </body>
 </html>

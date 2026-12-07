@@ -60,10 +60,9 @@ export function log(mensaje, nivel = 'info') {
   cont.scrollTop = cont.scrollHeight;
 }
 
+// La ventana de acceso (acceso.js) pinta el botón y los datos; aquí solo se marca la página.
 export function sesion(usuario) {
-  $('sesion-form').hidden = Boolean(usuario);
-  $('sesion-info').hidden = !usuario;
-  $('sesion-nombre').textContent = usuario ? `${usuario.nombre} (${usuario.rol})` : '';
+  document.body.dataset.sesion = usuario ? 'si' : 'no';
 }
 
 export function accesorios({ luz, silencio }) {

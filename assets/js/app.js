@@ -10,6 +10,7 @@ import * as ui from './ui.js?v=18';
 import { bus, contexto } from './compartido.js?v=18';
 import { iniciarNav } from './nav.js?v=18';
 import { gemelo, montar as montarGemelo } from './gemelo.js?v=18';
+import { crearAcceso, validarRol } from './acceso.js?v=19';
 
 const $ = id => document.getElementById(id);
 const cfg = structuredClone(CONFIG);          // los ajustes de la interfaz cambian esta copia
@@ -320,11 +321,19 @@ const ws = crearWs({
   onFalla: motivo => { if (esReal()) controlador.fallar(motivo); },
 });
 
-async function abrirSesion(promesa) {
-  ui.habilitar('btn-login', false); ui.habilitar('btn-invitado', false);
+// Inicio de sesión desde la ventana «Iniciar sesión» (igual que Control IoT).
+// rolEsperado: el tipo de cuenta elegido (Administrador, Cliente o Invitado).
+async function abrirSesion(promesa, rolEsperado) {
+  const r = await promesa;
+  const malRol = validarRol(r.usuario, rolEsperado);
+  if (malRol) {
+    api.setToken(r.token);
+    try { await api.cerrarSesion(); } catch { /* el token caduca solo */ }
+    api.setToken('');
+    throw new Error(malRol);
+  }
   try {
-    const r = await promesa;
-    api.setToken(r.token); ui.sesion(r.usuario);
+    api.setToken(r.token); ui.sesion(r.usuario); acceso.usuario(r.usuario);
     ui.log(`Sesión iniciada como ${r.usuario.rol}.`, 'ok');
     catalogo = api.mapearCatalogo(await api.getComandos(cfg.VEHICLE_ID));
     enviarComando = api.crearEnvio(catalogo, {
@@ -338,19 +347,22 @@ async function abrirSesion(promesa) {
     bus.emit('sesion', r.usuario);
     ws.iniciar(api.getToken());
   } catch (e) {
-    api.setToken(''); ui.log(`Acceso: ${e.message}`, 'mal'); $('sesion-error').textContent = e.message;
-  } finally { ui.habilitar('btn-login', true); ui.habilitar('btn-invitado', true); }
+    api.setToken(''); ui.sesion(null); acceso.usuario(null);
+    ui.log(`Acceso: ${e.message}`, 'mal');
+    throw e;
+  }
 }
-$('sesion-form').addEventListener('submit', e => {
-  e.preventDefault(); $('sesion-error').textContent = '';
-  abrirSesion(api.login($('correo').value.trim(), $('clave').value)); $('clave').value = '';
-});
-$('btn-invitado').addEventListener('click', () => { $('sesion-error').textContent = ''; abrirSesion(api.entrarInvitado()); });
-$('btn-salir').addEventListener('click', async () => {
+
+async function cerrarSesion() {
   controlador.desarmar('sesión cerrada'); forzarLocal('sesión cerrada'); ws.detener();
   try { await api.cerrarSesion(); } catch { /* el token caduca solo */ }
-  api.setToken(''); catalogo = null; enviarComando = null; ui.sesion(null); ui.log('Sesión cerrada.', 'aviso');
+  api.setToken(''); catalogo = null; enviarComando = null; ui.sesion(null); acceso.usuario(null); ui.log('Sesión cerrada.', 'aviso');
   contexto.catalogo = null; contexto.enviar = null; bus.emit('sesion', null);
+}
+
+const acceso = crearAcceso({
+  entrar: ({ rol, correo, clave }) => abrirSesion(rol === 'INVITADO' ? api.entrarInvitado() : api.login(correo, clave), rol),
+  salir: cerrarSesion,
 });
 
 async function salud() {
@@ -440,10 +452,11 @@ ui.chip('p-wss', 'inactivo', 'Desconectado');
 ui.chip('p-api', 'aviso', 'Comprobando…');
 ui.chip('p-rds', 'inactivo', 'Sin verificar');
 ui.sesion(null); ui.modo(modo, false); ui.visual(null, cfg.ORIENTACION);
+acceso.abrir();                                   // igual que Control IoT: al entrar se pide la sesión
 ui.accesorios(cfg.INICIAL);
 const problema = disponibilidad();
 const tactil = matchMedia('(pointer: coarse)').matches;
-if (problema || !tactil) $('simulador').open = true;
+if (problema && !tactil) $('simulador').open = true;   // en escritorio sin sensores se abre el simulador
 if (problema) ui.log(`${problema} Puedes usar el simulador de escritorio en modo local.`, 'aviso');
 ui.log('Aplicación lista. Inicia desarmada y en modo local. Las lecturas no salen del teléfono.');
 
