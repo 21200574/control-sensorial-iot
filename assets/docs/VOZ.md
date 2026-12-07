@@ -1,5 +1,7 @@
 # Control por voz con IA (práctica 5.3)
 
+Modo conversación: el usuario activa la escucha una vez; la detección de voz por energía (umbral = 3.5 × ruido de fondo medido al inicio) corta cada frase tras 0.9 s de silencio (máx. 8 s). La app responde con la voz del navegador y pausa la escucha mientras habla. La confirmación se hace diciendo «sí» / «no» (`POST /voice/confirm`: el servidor solo transcribe y decide con reglas fijas; una frase larga cuenta como orden nueva). DETENER se ejecuta sin preguntar porque detener siempre es seguro. El modo manual (Grabar / Finalizar) sigue disponible.
+
 Flujo: micrófono → `POST /voice/interpret` (servicio auxiliar en EC2) → Gemini o Groq → propuesta JSON → validación (Pydantic en el servidor y otra vez en el navegador) → **confirmación** → `POST /movimiento` (API existente) → evento WSS.
 La IA **propone**; nunca ejecuta, ni genera rutas, SQL o código.
 

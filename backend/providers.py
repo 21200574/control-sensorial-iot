@@ -86,6 +86,10 @@ class Proveedor(ABC):
     @abstractmethod
     def interpretar(self, audio: Optional[bytes], mime: Optional[str], texto: Optional[str], permitidos: set[str]) -> dict: ...
 
+    @abstractmethod
+    def transcribir(self, audio: Optional[bytes], mime: Optional[str], texto: Optional[str]) -> str:
+        """Solo transcribe (se usa para el «sí» / «no» de la confirmación)."""
+
 
 class GeminiProveedor(Proveedor):
     """Gemini: procesa el audio directamente y devuelve JSON (response_mime_type)."""
@@ -114,6 +118,25 @@ class GeminiProveedor(Proveedor):
             raise ErrorProveedor("cuota gratuita de Gemini agotada" if _es_cuota(e) else f"error de Gemini: {type(e).__name__}", _es_cuota(e)) from e
         return _json(r.text)
 
+    def transcribir(self, audio, mime, texto):
+        if not audio:
+            return texto or ""
+        from google import genai
+        from google.genai import types
+
+        client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
+        try:
+            r = client.models.generate_content(
+                model=os.environ["GEMINI_MODEL"],
+                contents=['Transcribe exactamente lo que dice este audio en español. Responde solo JSON: {"transcripcion": str}',
+                          types.Part.from_bytes(data=audio, mime_type=mime)],
+                config=types.GenerateContentConfig(response_mime_type="application/json", temperature=0),
+            )
+        except Exception as e:  # noqa: BLE001
+            raise ErrorProveedor("cuota gratuita de Gemini agotada" if _es_cuota(e) else f"error de Gemini: {type(e).__name__}", _es_cuota(e)) from e
+        t = _json(r.text).get("transcripcion", "")
+        return t if isinstance(t, str) else ""
+
 
 class GroqProveedor(Proveedor):
     """Groq: Whisper transcribe y un modelo de chat interpreta con salida JSON."""
@@ -122,21 +145,33 @@ class GroqProveedor(Proveedor):
     def configurado(self) -> bool:
         return bool(os.getenv("GROQ_API_KEY") and os.getenv("GROQ_CHAT_MODEL"))
 
+    def _whisper(self, client, audio, mime) -> str:
+        extension = {"audio/webm": "webm", "audio/ogg": "ogg", "audio/mp4": "m4a", "audio/mpeg": "mp3",
+                     "audio/wav": "wav", "audio/x-wav": "wav"}.get(mime or "", "webm")
+        t = client.audio.transcriptions.create(
+            file=(f"orden.{extension}", audio),
+            model=os.getenv("GROQ_STT_MODEL", "whisper-large-v3-turbo"),
+            language="es",
+            response_format="json",
+        )
+        return (t.text or "").strip()
+
+    def transcribir(self, audio, mime, texto):
+        if not audio:
+            return texto or ""
+        from groq import Groq
+        try:
+            return self._whisper(Groq(api_key=os.environ["GROQ_API_KEY"]), audio, mime)
+        except Exception as e:  # noqa: BLE001
+            raise ErrorProveedor("cuota gratuita de Groq agotada" if _es_cuota(e) else f"error de Groq: {type(e).__name__}", _es_cuota(e)) from e
+
     def interpretar(self, audio, mime, texto, permitidos):
         from groq import Groq
 
         client = Groq(api_key=os.environ["GROQ_API_KEY"])
         try:
             if audio:
-                extension = {"audio/webm": "webm", "audio/ogg": "ogg", "audio/mp4": "m4a", "audio/mpeg": "mp3",
-                             "audio/wav": "wav", "audio/x-wav": "wav"}.get(mime or "", "webm")
-                t = client.audio.transcriptions.create(
-                    file=(f"orden.{extension}", audio),
-                    model=os.getenv("GROQ_STT_MODEL", "whisper-large-v3-turbo"),
-                    language="es",
-                    response_format="json",
-                )
-                texto = (t.text or "").strip()
+                texto = self._whisper(client, audio, mime)
             r = client.chat.completions.create(
                 model=os.environ["GROQ_CHAT_MODEL"],
                 messages=[{"role": "system", "content": construir_instruccion(permitidos)},
@@ -176,6 +211,9 @@ class ReglasProveedor(Proveedor):
 
     def configurado(self) -> bool:
         return True
+
+    def transcribir(self, audio, mime, texto):
+        return "" if audio and not texto else (texto or "")
 
     def interpretar(self, audio, mime, texto, permitidos):
         if audio and not texto:

@@ -5,7 +5,7 @@ export class ErrorIA extends Error {
   constructor(mensaje, tipo, status = 0) { super(mensaje); this.tipo = tipo; this.status = status; }
 }
 
-export function crearClienteIA({ base, ruta, rutaSalud, timeoutMs, token, fetchFn = (...a) => fetch(...a) }) {
+export function crearClienteIA({ base, ruta, rutaConfirmar = '/voice/confirm', rutaSalud, timeoutMs, token, fetchFn = (...a) => fetch(...a) }) {
   async function pedir(url, opciones) {
     const ctrl = new AbortController();
     const t = setTimeout(() => ctrl.abort(), timeoutMs);
@@ -14,7 +14,11 @@ export function crearClienteIA({ base, ruta, rutaSalud, timeoutMs, token, fetchF
     finally { clearTimeout(t); }
   }
 
-  async function interpretar({ audio = null, texto = '', proveedor }) {
+  async function interpretar(entrada) { return enviarA(ruta, entrada); }
+  // «Sí» / «no» para la propuesta vigente (el servidor solo transcribe y clasifica con reglas fijas).
+  async function confirmar(entrada) { return enviarA(rutaConfirmar, entrada); }
+
+  async function enviarA(destino, { audio = null, texto = '', proveedor }) {
     const fd = new FormData();
     fd.append('proveedor', proveedor);
     if (audio) {
@@ -22,7 +26,7 @@ export function crearClienteIA({ base, ruta, rutaSalud, timeoutMs, token, fetchF
       fd.append('audio', audio.blob, `orden.${audio.mime.includes('mp4') ? 'm4a' : audio.mime.split('/')[1] || 'webm'}`);
     } else fd.append('texto', texto);
     const inicio = performance.now();
-    const res = await pedir(base + ruta, { method: 'POST', headers: { Authorization: `Bearer ${token()}` }, body: fd });
+    const res = await pedir(base + destino, { method: 'POST', headers: { Authorization: `Bearer ${token()}` }, body: fd });
     const latenciaMs = Math.round(performance.now() - inicio);
     let datos = null;
     try { datos = await res.json(); } catch { throw new ErrorIA('El servicio de IA devolvió un JSON inválido', 'json', res.status); }
@@ -44,5 +48,5 @@ export function crearClienteIA({ base, ruta, rutaSalud, timeoutMs, token, fetchF
     return res.json();
   }
 
-  return { interpretar, salud };
+  return { interpretar, confirmar, salud };
 }

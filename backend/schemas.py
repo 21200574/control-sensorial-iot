@@ -93,3 +93,26 @@ def validar_propuesta(datos: object, permitidos: set[str]) -> Propuesta:
         # Fuera de rango: no se «corrige» en silencio, se rechaza.
         return rechazo(texto, f"duración {p.duracion_ms} ms fuera de {DURACION_MIN_MS}–{DURACION_MAX_MS} ms")
     return Propuesta(valido=True, transcripcion=texto, codigo=codigo, duracion_ms=p.duracion_ms)
+
+
+# ---------------------------------------------------------------- confirmación por voz («sí» / «no»)
+_SI = re.compile(r"^\W*(si|sip|claro|confirmo|confirma|confirmado|dale|hazlo|adelante|ok|okay|de acuerdo|correcto|afirmativo|va|ejecuta)\b", re.IGNORECASE)
+_NO = re.compile(r"^\W*(no|nop|cancela|cancelar|cancelado|olvidalo|mejor no|negativo|detente|alto|espera)\b", re.IGNORECASE)
+
+
+class Confirmacion(BaseModel):
+    transcripcion: str
+    respuesta: str     # "si" | "no" | "otro"
+
+
+def clasificar_confirmacion(transcripcion: object) -> Confirmacion:
+    """La respuesta se decide aquí con reglas fijas sobre la transcripción, no la decide el modelo."""
+    texto = transcripcion.strip()[:300] if isinstance(transcripcion, str) else ""
+    plano = _plano(texto)
+    if len(plano.split()) > 6:                     # una frase larga es otra orden, no un «sí»/«no»
+        return Confirmacion(transcripcion=texto, respuesta="otro")
+    if _NO.search(plano):
+        return Confirmacion(transcripcion=texto, respuesta="no")
+    if _SI.search(plano):
+        return Confirmacion(transcripcion=texto, respuesta="si")
+    return Confirmacion(transcripcion=texto, respuesta="otro")

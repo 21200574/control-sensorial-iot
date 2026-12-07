@@ -58,10 +58,12 @@ export const CONFIG = {
   IA: {
     BASE: 'https://iot.leonardoalvarezperez.com',   // mismo dominio; el proxy envía /voice/* al puerto 8001
     RUTA: '/voice/interpret',
+    RUTA_CONFIRMAR: '/voice/confirm',     // «sí» / «no» por voz
     SALUD: '/voice/salud',
+    SILENCIO_MS: 900,        // escucha continua: tras este silencio la frase se da por terminada
     TIMEOUT_MS: 25000,
     MAX_MS: 8000,            // duración máxima de la grabación
-    VIGENCIA_MS: 20000,      // una propuesta sin confirmar vence a los 20 s
+    VIGENCIA_MS: 20000,      // una propuesta sin confirmar («sí») vence a los 20 s
     DUR_MIN: 500,            // pulso simulado permitido para movimientos
     DUR_MAX: 1000,
     SALUD_CADA_MS: 30000,

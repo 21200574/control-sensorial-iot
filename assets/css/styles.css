@@ -216,7 +216,7 @@ body[data-modo=real] .segmento button[data-modo=real][aria-pressed=true]{backgro
   color:var(--text);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1rem;font:700 .8rem var(--display);cursor:pointer}
 .mic svg{width:34px;height:34px;color:var(--plasma)}
 .mic:disabled{opacity:.45;cursor:not-allowed}
-body[data-voz=GRABANDO] .mic{border-color:var(--bad);animation:latido 1s ease-in-out infinite}
+body[data-voz=GRABANDO] #voz-grabar{border-color:var(--bad);animation:latido 1s ease-in-out infinite}
 body[data-voz=GRABANDO] .mic svg{color:var(--bad)}
 @keyframes latido{50%{box-shadow:0 0 0 10px color-mix(in srgb,var(--bad) 20%,transparent)}}
 .onda-caja{position:relative;flex:1;min-width:0;height:92px;border:1px solid var(--line);border-radius:12px;background:var(--field);overflow:hidden}
@@ -242,3 +242,17 @@ body[data-voz=GRABANDO] .mic svg{color:var(--bad)}
 .estado-ctrl[data-estado=CONFIRMADO]{color:var(--ok);border-color:var(--ok)}
 .guia code{font-size:.72rem;color:var(--plasma)}
 .visually-hidden{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+
+/* ---- Asistente de voz (escucha continua) ---- */
+.asistente{display:flex;align-items:center;gap:.8rem;margin:.6rem 0 .3rem}
+.orbe{flex:none;width:104px;height:104px;border-radius:50%;border:2px solid var(--plasma);cursor:pointer;color:var(--text);
+  background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--plasma) 22%,var(--field)),var(--field));
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.15rem;font:700 .72rem/1.1 var(--display);text-align:center;padding:.4rem}
+.orbe svg{width:32px;height:32px;color:var(--plasma)}
+.orbe[aria-pressed=true]{border-color:var(--ok);box-shadow:0 0 0 6px color-mix(in srgb,var(--ok) 16%,transparent),0 0 30px color-mix(in srgb,var(--ok) 35%,transparent)}
+.orbe[aria-pressed=true] svg{color:var(--ok)}
+body[data-escucha=oyendo] .orbe{animation:latido-ok .9s ease-in-out infinite}
+@keyframes latido-ok{50%{box-shadow:0 0 0 12px color-mix(in srgb,var(--ok) 22%,transparent),0 0 34px color-mix(in srgb,var(--ok) 45%,transparent)}}
+.burbuja{margin:.2rem 0 .6rem;padding:.55rem .8rem;border-radius:14px 14px 14px 4px;background:color-mix(in srgb,var(--plasma) 12%,var(--field));border:1px solid var(--line);font:600 .92rem/1.35 var(--display)}
+.manual summary{color:var(--muted)}
+.texto-prueba.manual{border-color:var(--line)}

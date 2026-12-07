@@ -1,8 +1,9 @@
-// Página «Control por voz (IA)»: micrófono → servicio de IA → propuesta → confirmación → REST → WSS.
+// Página «Voz · IA» en modo conversación (estilo asistente de voz):
+//   escucha continua → frase detectada → IA propone → la app pregunta en voz alta → «sí» / «no» → REST → WSS.
 // Reutiliza la sesión, el catálogo, el envío REST y el WebSocket de la página sensorial (compartido.js).
 import { CONFIG, ACCION_CODIGO } from '../config.js';
 import { bus, contexto } from '../compartido.js';
-import { crearGrabadora, disponibilidadAudio } from './audio-manager.js';
+import { crearGrabadora, crearEscuchaContinua, disponibilidadAudio } from './audio-manager.js';
 import { crearClienteIA } from './ai-client.js';
 import { crearControladorVoz, ESTADOS_VOZ, normalizarCodigo } from './voice-controller.js';
 import { chip, log } from '../ui.js';
@@ -11,6 +12,7 @@ const $ = id => document.getElementById(id);
 const IA = CONFIG.IA;
 let modo = 'local';
 let ultimaSolicitud = null;
+let escuchando = false;          // la escucha continua está activada por el usuario
 
 // ---------------------------------------------------------------- catálogo real
 const norm = s => normalizarCodigo(s);
@@ -20,11 +22,34 @@ function permitidos() {
 }
 function claveDe(codigo) {
   const ids = contexto.catalogo?.ids ?? {};
-  // Entre varias claves con el mismo nombre se prefieren las de movimiento directo.
-  const encontradas = Object.entries(ids).filter(([, v]) => norm(v.nombre) === codigo).map(([k]) => k);
-  return encontradas[0] ?? null;
+  return Object.entries(ids).filter(([, v]) => norm(v.nombre) === codigo).map(([k]) => k)[0] ?? null;
 }
 const idDe = clave => contexto.catalogo?.ids?.[clave]?.id_comando ?? null;
+const accionDe = codigo => ACCION_CODIGO[codigo] ?? codigo;
+
+// ---------------------------------------------------------------- voz de la app (respuestas habladas)
+let hablando = false;
+const burbuja = t => { $('voz-burbuja').textContent = t; };
+function decir(texto) {
+  burbuja(texto);
+  const puede = $('sw-voz-hablar').checked && 'speechSynthesis' in window;
+  if (!puede) { setTimeout(reanudarSiToca, 150); return; }     // sin voz: se sigue escuchando de inmediato
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(texto);
+  u.lang = 'es-MX'; u.rate = 1.05;
+  const voces = speechSynthesis.getVoices();
+  const voz = voces.find(v => v.lang?.startsWith('es-MX')) ?? voces.find(v => v.lang?.startsWith('es'));
+  if (voz) u.voice = voz;
+  hablando = true; escucha.pausar();                 // no escucharse a sí misma
+  const fin = () => { hablando = false; setTimeout(reanudarSiToca, 250); };
+  u.onend = fin; u.onerror = fin;
+  speechSynthesis.speak(u);
+}
+
+function reanudarSiToca() {
+  const e = controlador.obtener().estado;
+  if (escuchando && !hablando && [ESTADOS_VOZ.DESARMADO, ESTADOS_VOZ.PROPUESTA].includes(e)) escucha.reanudar();
+}
 
 // ---------------------------------------------------------------- controlador
 const controlador = crearControladorVoz({
@@ -34,14 +59,15 @@ const controlador = crearControladorVoz({
   onEstado: ({ estado, propuesta, activo }) => {
     const e = $('voz-estado'); e.dataset.estado = estado; e.textContent = estado;
     $('voz-confirmar').disabled = estado !== ESTADOS_VOZ.PROPUESTA;
-    $('voz-grabar').disabled = ![ESTADOS_VOZ.DESARMADO, ESTADOS_VOZ.PROPUESTA].includes(estado);
-    $('voz-finalizar').disabled = estado !== ESTADOS_VOZ.GRABANDO;
     $('voz-cancelar').disabled = ![ESTADOS_VOZ.GRABANDO, ESTADOS_VOZ.PROPUESTA, ESTADOS_VOZ.INTERPRETANDO].includes(estado);
+    $('voz-grabar').disabled = escuchando || ![ESTADOS_VOZ.DESARMADO, ESTADOS_VOZ.PROPUESTA].includes(estado);
+    $('voz-finalizar').disabled = escuchando || estado !== ESTADOS_VOZ.GRABANDO;
     $('voz-texto-enviar').disabled = ![ESTADOS_VOZ.DESARMADO, ESTADOS_VOZ.PROPUESTA].includes(estado);
     $('voz-rearme').hidden = estado !== ESTADOS_VOZ.ERROR;
-    $('voz-activo').textContent = activo ? (ACCION_CODIGO[contexto.catalogo?.ids?.[activo]?.nombre] ?? activo) : '—';
+    $('voz-activo').textContent = activo ? accionDe(norm(contexto.catalogo?.ids?.[activo]?.nombre ?? activo)) : '—';
     document.body.dataset.voz = estado;
     mostrarPropuesta(propuesta);
+    if (estado === ESTADOS_VOZ.DESARMADO) reanudarSiToca();
   },
   onEvento: ev => {
     const n = ev.clave ? `${contexto.catalogo?.ids?.[ev.clave]?.nombre ?? ev.clave}` : '';
@@ -55,7 +81,7 @@ const controlador = crearControladorVoz({
       case 'error': $('voz-http').textContent = `Error: ${ev.error}`; $('voz-http').dataset.ok = 'false'; log(`VOZ HTTP error (${n}): ${ev.error}`, 'mal'); break;
       case 'rechazo':
         $('voz-transcripcion').textContent = ev.transcripcion || '—';
-        $('voz-rechazo').textContent = `Rechazada: ${ev.motivo}. No se envió ningún comando.`; $('voz-rechazo').hidden = false;
+        $('voz-rechazo').textContent = `No se ejecutó: ${ev.motivo}.`; $('voz-rechazo').hidden = false;
         log(`VOZ rechazo: ${ev.motivo}`, 'aviso'); break;
       case 'cancelado': log(`VOZ cancelado: ${ev.motivo}`, 'aviso'); break;
       case 'falla': log(`VOZ ERROR: ${ev.motivo}. Rearma manualmente.`, 'mal'); break;
@@ -71,36 +97,81 @@ function mostrarPropuesta(p) {
   $('voz-transcripcion').textContent = p.transcripcion || '—';
   $('voz-codigo').textContent = p.codigo;
   $('voz-id').textContent = idDe(p.clave) ?? '—';
-  $('voz-accion').textContent = ACCION_CODIGO[p.codigo] ?? p.codigo;
+  $('voz-accion').textContent = accionDe(p.codigo);
   $('voz-duracion').textContent = p.duracion_ms ? `${p.duracion_ms} ms` : 'una vez (sin pulso)';
 }
 
 // ---------------------------------------------------------------- IA
-const cliente = crearClienteIA({ base: IA.BASE, ruta: IA.RUTA, rutaSalud: IA.SALUD, timeoutMs: IA.TIMEOUT_MS, token: () => contexto.token() });
+const cliente = crearClienteIA({
+  base: IA.BASE, ruta: IA.RUTA, rutaConfirmar: IA.RUTA_CONFIRMAR, rutaSalud: IA.SALUD,
+  timeoutMs: IA.TIMEOUT_MS, token: () => contexto.token(),
+});
 
+function errorIA(e) {
+  const msg = { cuota: 'Cuota gratuita o límite agotado (429). No se activa ningún pago; espera o cambia de proveedor.', timeout: 'La IA tardó demasiado (timeout).', json: 'La IA devolvió un JSON inválido.', auth: 'La sesión no es válida para el servicio de IA.' }[e.tipo] ?? e.message;
+  chip('p-ia', 'mal', e.tipo === 'cuota' ? 'Cuota agotada' : 'Error');
+  apagarEscucha();
+  controlador.fallar(`${msg}${e.message && !msg.includes(e.message) ? ` (${e.message})` : ''}`);
+  decir(e.tipo === 'cuota' ? 'Se agotó la cuota gratuita de la inteligencia artificial.' : 'Hubo un error con la inteligencia artificial. Rearma para continuar.');
+}
+
+function listoParaIA() {
+  if (!contexto.token()) { decir('Primero inicia sesión.'); return false; }
+  if (!contexto.catalogo) { decir('Aún no se carga el catálogo de comandos.'); return false; }
+  return true;
+}
+
+let ultimoNoEntendi = 0;
 async function interpretar(entrada) {
-  if (!contexto.token()) { log('Inicia sesión para usar la IA.', 'aviso'); controlador.cancelar('sin sesión'); return; }
-  if (!contexto.catalogo) { log('Aún no se carga el catálogo real.', 'aviso'); controlador.cancelar('sin catálogo'); return; }
+  if (!listoParaIA()) { controlador.cancelar('sin sesión o catálogo'); return; }
   const g = controlador.interpretando();
   if (!g) return;
-  $('voz-rechazo').hidden = true;
-  $('voz-latencia').textContent = '…';
+  escucha.pausar(); burbuja('Pensando…');
+  $('voz-rechazo').hidden = true; $('voz-latencia').textContent = '…';
   const proveedor = $('voz-proveedor').value;
   try {
     const { propuesta, latenciaMs } = await cliente.interpretar({ ...entrada, proveedor });
     $('voz-latencia').textContent = `${latenciaMs} ms (${proveedor})`;
     log(`IA (${proveedor}, ${latenciaMs} ms): «${String(propuesta.transcripcion ?? '').slice(0, 120)}» → ${propuesta.valido ? propuesta.codigo : 'rechazada'}`);
     const p = controlador.recibir(propuesta, g);
-    if (p) log(`Propuesta: ${p.codigo} (${ACCION_CODIGO[p.codigo] ?? ''}). Confirma para ejecutarla.`, 'ok');
-  } catch (e) {
-    $('voz-latencia').textContent = '—';
-    const msg = { cuota: 'Cuota gratuita o límite agotado (429). No se activa ningún pago; espera o cambia de proveedor.', timeout: 'La IA tardó demasiado (timeout).', json: 'La IA devolvió un JSON inválido.', auth: 'La sesión no es válida para el servicio de IA.' }[e.tipo] ?? e.message;
-    chip('p-ia', 'mal', e.tipo === 'cuota' ? 'Cuota agotada' : 'Error');
-    controlador.fallar(`${msg}${e.message && !msg.includes(e.message) ? ` (${e.message})` : ''}`);
-  }
+    if (!p) {
+      const oido = String(propuesta.transcripcion ?? '').trim();
+      // Con escucha continua, el ruido o la plática casual no deben hacer hablar a la app a cada rato.
+      if (oido && Date.now() - ultimoNoEntendi > 6000) { ultimoNoEntendi = Date.now(); decir('No entendí una orden. Repítela, por favor.'); }
+      else { burbuja(escuchando ? 'Te escucho… di una orden.' : 'No se reconoció una orden.'); reanudarSiToca(); }
+      return;
+    }
+    if (p.codigo === 'DETENER') { await ejecutar(); return; }   // detener es seguro: se ejecuta sin preguntar
+    log(`Propuesta: ${p.codigo} (${accionDe(p.codigo)}). Esperando «sí» o «no».`, 'ok');
+    decir(`¿${accionDe(p.codigo)}? Di sí o no.`);
+  } catch (e) { $('voz-latencia').textContent = '—'; errorIA(e); }
 }
 
-// ---------------------------------------------------------------- micrófono
+async function ejecutar() {
+  if (modo === 'real' && !condicionesReal()) { controlador.cancelar('envío real no disponible'); decir('El envío real no está disponible.'); return; }
+  const p = controlador.obtener().propuesta;
+  const ok = await controlador.confirmar({ enviarReal: modo === 'real' });
+  if (ok && p) burbuja(`${accionDe(p.codigo)}${modo === 'real' ? '' : ' (simulado)'} ✓`);
+}
+
+async function respuestaPorVoz(audio) {
+  if (!listoParaIA()) return;
+  escucha.pausar(); burbuja('Pensando…');
+  try {
+    const { propuesta: r, latenciaMs } = await cliente.confirmar({ audio, proveedor: $('voz-proveedor').value });
+    $('voz-latencia').textContent = `${latenciaMs} ms`;
+    log(`Respuesta por voz: «${r.transcripcion ?? ''}» → ${r.respuesta}`);
+    if (controlador.obtener().estado !== ESTADOS_VOZ.PROPUESTA) { reanudarSiToca(); return; }   // venció mientras tanto
+    if (r.respuesta === 'si') { await ejecutar(); return; }
+    if (r.respuesta === 'no') { controlador.cancelar('dijiste «no»'); decir('Cancelado.'); return; }
+    // Otra frase: se toma como una nueva orden (la propuesta anterior se descarta).
+    controlador.cancelar('nueva orden');
+    if (typeof r.transcripcion === 'string' && r.transcripcion.trim()) await interpretar({ texto: r.transcripcion.trim() });
+    else { burbuja('¿Sí o no?'); reanudarSiToca(); }
+  } catch (e) { errorIA(e); }
+}
+
+// ---------------------------------------------------------------- escucha continua
 const lienzo = $('voz-onda'), ctx = lienzo.getContext('2d');
 function dibujarOnda(datos, rms, ms) {
   const w = lienzo.width = lienzo.clientWidth * devicePixelRatio, h = lienzo.height = lienzo.clientHeight * devicePixelRatio;
@@ -113,55 +184,88 @@ function dibujarOnda(datos, rms, ms) {
     if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y);
   }
   ctx.stroke();
-  $('voz-tiempo').textContent = `${(ms / 1000).toFixed(1)} / ${IA.MAX_MS / 1000} s`;
+  $('voz-tiempo').textContent = ms ? `${(ms / 1000).toFixed(1)} / ${IA.MAX_MS / 1000} s` : '';
 }
-function limpiarOnda() { ctx.clearRect(0, 0, lienzo.width, lienzo.height); $('voz-tiempo').textContent = `0.0 / ${IA.MAX_MS / 1000} s`; }
+function limpiarOnda() { ctx.clearRect(0, 0, lienzo.width, lienzo.height); $('voz-tiempo').textContent = ''; }
 
-const grabadora = crearGrabadora({ maxMs: IA.MAX_MS, onNivel: dibujarOnda, onAutoFin: r => { log('Se alcanzó el máximo de 8 s.', 'aviso'); terminarGrabacion(r); } });
+const TEXTO_ESCUCHA = {
+  calibrando: 'Midiendo el ruido del lugar… guarda silencio un momento.',
+  escuchando: 'Te escucho… di una orden.',
+  oyendo: 'Te estoy oyendo…',
+};
+const escucha = crearEscuchaContinua({
+  maxMs: IA.MAX_MS, silencioMs: IA.SILENCIO_MS,
+  onNivel: dibujarOnda,
+  onEstado: e => {
+    document.body.dataset.escucha = e;
+    if (TEXTO_ESCUCHA[e] && !hablando && controlador.obtener().estado !== ESTADOS_VOZ.PROPUESTA) burbuja(TEXTO_ESCUCHA[e]);
+  },
+  onSegmento: r => {
+    log(`Frase detectada: ${(r.duracionMs / 1000).toFixed(1)} s, ${(r.blob.size / 1024).toFixed(0)} KB.`);
+    const e = controlador.obtener().estado;
+    if (e === ESTADOS_VOZ.PROPUESTA) respuestaPorVoz(r);
+    else if (e === ESTADOS_VOZ.DESARMADO) { controlador.grabar(); interpretar({ audio: r }); }
+  },
+});
 
-function terminarGrabacion(r) {
-  limpiarOnda();
-  if (r.silencio || r.duracionMs < 300 || r.blob.size < 1000) {
-    $('voz-transcripcion').textContent = '—';
-    $('voz-rechazo').textContent = 'No se detectó voz (silencio o audio incompleto). No se consultó a la IA.'; $('voz-rechazo').hidden = false;
-    controlador.cancelar('silencio o audio incompleto');
-    return;
-  }
-  log(`Audio grabado: ${(r.duracionMs / 1000).toFixed(1)} s, ${(r.blob.size / 1024).toFixed(0)} KB, ${r.mime}. Se envía al proveedor de IA.`);
-  interpretar({ audio: r });
-}
-
-$('voz-grabar').addEventListener('click', async () => {
+async function encenderEscucha() {
   const problema = disponibilidadAudio();
   if (problema) { log(`Micrófono: ${problema} Usa la entrada de texto de prueba.`, 'aviso'); $('voz-texto-panel').open = true; return; }
+  if (controlador.obtener().estado === ESTADOS_VOZ.ERROR) { decir('Primero pulsa Rearmar.'); return; }
+  if (!listoParaIA()) return;
+  try {
+    await escucha.iniciar();
+    escuchando = true;
+    $('voz-escucha').setAttribute('aria-pressed', 'true'); $('voz-escucha-txt').textContent = 'Escuchando · toca para apagar';
+    log('Escucha continua activada.', 'ok');
+  } catch (e) { log(`Micrófono: ${e.message} Usa la entrada de texto de prueba.`, 'mal'); $('voz-texto-panel').open = true; }
+}
+function apagarEscucha(motivo) {
+  if (!escuchando) return;
+  escuchando = false; escucha.detener(); limpiarOnda();
+  $('voz-escucha').setAttribute('aria-pressed', 'false'); $('voz-escucha-txt').textContent = 'Activar escucha';
+  burbuja('Escucha apagada.');
+  if (motivo) log(`Escucha apagada: ${motivo}.`, 'aviso');
+}
+$('voz-escucha').addEventListener('click', () => (escuchando ? apagarEscucha('por el usuario') : encenderEscucha()));
+
+// ---------------------------------------------------------------- modo manual (Grabar / Finalizar)
+const grabadora = crearGrabadora({ maxMs: IA.MAX_MS, onNivel: dibujarOnda, onAutoFin: r => terminarManual(r) });
+function terminarManual(r) {
+  limpiarOnda();
+  if (r.silencio || r.duracionMs < 300 || r.blob.size < 1000) { controlador.cancelar('silencio o audio incompleto'); burbuja('No se detectó voz.'); return; }
+  interpretar({ audio: r });
+}
+$('voz-grabar').addEventListener('click', async () => {
+  if (escuchando) return;
+  const problema = disponibilidadAudio();
+  if (problema) { log(`Micrófono: ${problema}`, 'aviso'); $('voz-texto-panel').open = true; return; }
   if (!controlador.grabar()) return;
-  try { await grabadora.iniciar(); log('Grabando… habla con claridad (máximo 8 s).'); }
-  catch (e) { controlador.cancelar('micrófono no disponible'); log(`Micrófono: ${e.message} Usa la entrada de texto de prueba.`, 'mal'); $('voz-texto-panel').open = true; }
+  try { await grabadora.iniciar(); burbuja('Grabando… pulsa Finalizar al terminar (máximo 8 s).'); $('voz-finalizar').disabled = false; }
+  catch (e) { controlador.cancelar('micrófono no disponible'); log(`Micrófono: ${e.message}`, 'mal'); }
 });
-$('voz-finalizar').addEventListener('click', async () => {
-  try { terminarGrabacion(await grabadora.finalizar()); } catch (e) { log(e.message, 'aviso'); }
-});
-$('voz-cancelar').addEventListener('click', () => { grabadora.cancelar(); limpiarOnda(); controlador.cancelar('cancelado por el usuario'); });
-$('voz-confirmar').addEventListener('click', () => {
-  if (modo === 'real' && !condicionesReal()) { controlador.cancelar('envío real no disponible'); return log('El envío real no está disponible (sesión, WSS o API).', 'aviso'); }
-  controlador.confirmar({ enviarReal: modo === 'real' });
-});
+$('voz-finalizar').addEventListener('click', async () => { try { terminarManual(await grabadora.finalizar()); } catch (e) { log(e.message, 'aviso'); } });
+
+// ---------------------------------------------------------------- botones
+$('voz-cancelar').addEventListener('click', () => { grabadora.cancelar(); controlador.cancelar('cancelado por el usuario'); decir('Cancelado.'); });
+$('voz-confirmar').addEventListener('click', () => ejecutar());
 $('voz-texto-form').addEventListener('submit', e => {
   e.preventDefault();
   const texto = $('voz-texto').value.trim();
   if (!texto) return;
   log(`Texto de prueba (sin micrófono): «${texto}»`);
+  if (controlador.obtener().estado === ESTADOS_VOZ.PROPUESTA) controlador.cancelar('nueva orden escrita');
   interpretar({ texto });
 });
 
-// ---------------------------------------------------------------- DETENER directo (sin IA)
 function detenerYa() {
-  grabadora.cancelar(); limpiarOnda();
+  grabadora.cancelar(); if ('speechSynthesis' in window) speechSynthesis.cancel(); hablando = false;
   controlador.detener('botón DETENER (directo, sin IA)', { enviarReal: modo === 'real' && Boolean(contexto.enviar) });
+  burbuja('Detenido.');
 }
 $('voz-detener').addEventListener('click', detenerYa);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && contexto.pagina === 'ia') detenerYa(); });
-$('voz-rearme').addEventListener('click', () => { controlador.reiniciar(); forzarLocal('rearme'); log('VOZ: rearmado manual. Estado DESARMADO.', 'aviso'); });
+$('voz-rearme').addEventListener('click', () => { controlador.reiniciar(); forzarLocal('rearme'); burbuja('Listo. Activa la escucha para continuar.'); log('VOZ: rearmado manual. Estado DESARMADO.', 'aviso'); });
 
 // ---------------------------------------------------------------- modo local / envío real
 function condicionesReal() {
@@ -181,24 +285,27 @@ for (const b of document.querySelectorAll('button[data-voz-modo]')) b.addEventLi
       : !contexto.apiOk ? 'El servidor no responde.' : !contexto.catalogo || contexto.catalogo.faltan.includes('detener') ? 'El catálogo no tiene DETENER.' : '';
     if (falta) return log(`No se habilitó el envío real por voz: ${falta}`, 'aviso');
   }
-  grabadora.cancelar(); limpiarOnda();
+  grabadora.cancelar();
   controlador.cancelar('cambio de modo');
   modo = nuevo; pintarModo();
-  log(modo === 'real' ? 'Voz: ENVÍO REAL habilitado. Cada propuesta necesita tu confirmación. Hardware desconectado.' : 'Voz: modo local (simula).', 'aviso');
+  log(modo === 'real' ? 'Voz: ENVÍO REAL habilitado. Cada orden necesita tu «sí». Hardware desconectado.' : 'Voz: modo local (simula).', 'aviso');
 });
 
-// ---------------------------------------------------------------- eventos compartidos
+// ---------------------------------------------------------------- eventos compartidos y seguridad
 const enMovimientoReal = () => modo === 'real' && controlador.obtener().estado === ESTADOS_VOZ.CONFIRMADO;
-bus.on('pagina', pagina => {
-  if (pagina !== 'ia') { grabadora.cancelar(); limpiarOnda(); controlador.cancelar('cambio de página'); forzarLocal('cambio de página'); }
-});
+function pararTodo(motivo) {
+  grabadora.cancelar(); apagarEscucha(motivo);
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  hablando = false; controlador.cancelar(motivo);
+}
+bus.on('pagina', pagina => { if (pagina !== 'ia') { pararTodo('cambio de página'); forzarLocal('cambio de página'); } });
 bus.on('ws-estado', e => {
   if (e !== 'en_linea') {
-    if (enMovimientoReal() || controlador.obtener().estado === ESTADOS_VOZ.PROPUESTA && modo === 'real') controlador.fallar('WebSocket no disponible');
+    if (enMovimientoReal() || (controlador.obtener().estado === ESTADOS_VOZ.PROPUESTA && modo === 'real')) controlador.fallar('WebSocket no disponible');
     forzarLocal('WSS no disponible');
   }
 });
-bus.on('sesion', usuario => { if (!usuario) { controlador.cancelar('sesión cerrada'); forzarLocal('sesión cerrada'); } else saludIA(); });
+bus.on('sesion', usuario => { if (!usuario) { pararTodo('sesión cerrada'); forzarLocal('sesión cerrada'); } else saludIA(); });
 bus.on('ws-evento', m => {
   if (m.tipo === 'estado_inicial' || (m.id_vehiculo ?? CONFIG.VEHICLE_ID) !== CONFIG.VEHICLE_ID) return;
   let t = `${m.tipo}${m.id_comando != null ? ` · id_comando ${m.id_comando}` : ''}${m.fecha_hora ? ` · ${m.fecha_hora}` : ''}`;
@@ -210,7 +317,7 @@ bus.on('ws-evento', m => {
   $('voz-wss').textContent = `${t} — evento de comando, no confirmación del dispositivo`;
   $('voz-wss').dataset.ok = coincide === undefined ? '' : String(coincide);
 });
-document.addEventListener('visibilitychange', () => { if (document.hidden) { grabadora.cancelar(); limpiarOnda(); controlador.cancelar('pantalla oculta'); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden) pararTodo('pantalla oculta'); });
 window.addEventListener('offline', () => { if (enMovimientoReal()) controlador.fallar('pérdida de red'); forzarLocal('sin red'); });
 
 // ---------------------------------------------------------------- salud de la IA
@@ -219,16 +326,19 @@ async function saludIA() {
     const s = await cliente.salud();
     const activos = Object.entries(s.proveedores ?? {}).filter(([k, v]) => v && k !== 'reglas').map(([k]) => k);
     chip('p-ia', activos.length ? 'ok' : 'aviso', activos.length ? `Lista (${activos.join(', ')})` : 'Sin claves');
-    for (const op of $('voz-proveedor').options) op.disabled = s.proveedores?.[op.value] === false;
+    const sel = $('voz-proveedor');
+    for (const op of sel.options) op.disabled = s.proveedores?.[op.value] === false;
+    if (sel.selectedOptions[0]?.disabled) { const libre = [...sel.options].find(o => !o.disabled); if (libre) sel.value = libre.value; }
   } catch { chip('p-ia', 'mal', 'No disponible'); }
 }
 
 // ---------------------------------------------------------------- arranque
-const sel = $('voz-proveedor');
-for (const p of IA.PROVEEDORES) { const o = document.createElement('option'); o.value = p.id; o.textContent = p.nombre; sel.append(o); }
+const selector = $('voz-proveedor');
+for (const p of IA.PROVEEDORES) { const o = document.createElement('option'); o.value = p.id; o.textContent = p.nombre; selector.append(o); }
 pintarModo(); limpiarOnda();
 controlador.reiniciar();
 chip('p-ia', 'inactivo', 'Comprobando…');
 saludIA(); setInterval(saludIA, IA.SALUD_CADA_MS);
+if ('speechSynthesis' in window) speechSynthesis.getVoices();      // precarga de voces
 const prob = disponibilidadAudio();
 if (prob) { $('voz-texto-panel').open = true; log(`Voz: ${prob} Puedes usar la entrada de texto de prueba.`, 'aviso'); }

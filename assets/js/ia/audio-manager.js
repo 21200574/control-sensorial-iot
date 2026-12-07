@@ -80,3 +80,98 @@ export function crearGrabadora({ maxMs = 8000, onNivel = () => {}, onAutoFin = (
 
   return { iniciar, finalizar, cancelar, grabando: () => rec?.state === 'recording' };
 }
+
+// ---------------------------------------------------------------------------------------------
+// Escucha continua (estilo asistente de voz): el micrófono queda abierto y se detecta la voz por
+// energía (VAD). Cada frase se graba sola, se corta tras un silencio y se entrega como segmento.
+// Al inicio mide el ruido de fondo para fijar el umbral. pausar() ignora el audio (p. ej. mientras
+// la app habla o piensa) sin cerrar el micrófono.
+export function crearEscuchaContinua({
+  maxMs = 8000, silencioMs = 900, minVozMs = 350, calibracionMs = 800,
+  onSegmento = () => {}, onNivel = () => {}, onEstado = () => {},
+} = {}) {
+  let stream = null, ctx = null, analizador = null, raf = 0, mime = '';
+  let rec = null, chunks = [], inicioSeg = 0, ultimaVoz = 0, vozMs = 0, ultimoCuadro = 0;
+  let umbral = 0.03, ruido = [], calibrandoHasta = 0, pausado = false, activo = false;
+
+  function estado(e) { onEstado(e); }
+
+  function empezarSegmento(t) {
+    chunks = []; inicioSeg = t; ultimaVoz = t; vozMs = 0;
+    rec = new MediaRecorder(stream, { mimeType: mime, audioBitsPerSecond: 32000 });
+    rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+    const mio = rec;
+    rec.onstop = () => {
+      const duracionMs = Math.min(Math.round(performance.now() - inicioSeg), maxMs);
+      const blob = new Blob(chunks, { type: mime.split(';')[0] });
+      const voz = vozMs;
+      if (mio !== rec) return;
+      rec = null;
+      if (!activo) return;
+      if (mio.descartar || voz < minVozMs || blob.size < 1000) { estado(pausado ? 'pausa' : 'escuchando'); return; }
+      onSegmento({ blob, mime: mime.split(';')[0], duracionMs, silencio: false });
+    };
+    rec.start(200);
+    estado('oyendo');
+  }
+
+  function cortar(descartar = false) {
+    if (rec && rec.state === 'recording') { rec.descartar = descartar; rec.stop(); }
+  }
+
+  function cuadro() {
+    if (!activo) return;
+    raf = requestAnimationFrame(cuadro);
+    const t = performance.now();
+    const datos = new Uint8Array(analizador.fftSize);
+    analizador.getByteTimeDomainData(datos);
+    let suma = 0;
+    for (const v of datos) { const x = (v - 128) / 128; suma += x * x; }
+    const rms = Math.sqrt(suma / datos.length);
+    const dt = ultimoCuadro ? t - ultimoCuadro : 16; ultimoCuadro = t;
+    onNivel(datos, rms, rec ? t - inicioSeg : 0);
+
+    if (t < calibrandoHasta) { ruido.push(rms); return; }
+    if (ruido.length) {
+      const orden = [...ruido].sort((a, b) => a - b);
+      umbral = Math.max(0.02, orden[Math.floor(orden.length / 2)] * 3.5);
+      ruido = []; estado('escuchando');
+    }
+    if (pausado) return;
+    const hayVoz = rms >= umbral;
+    if (!rec) { if (hayVoz) empezarSegmento(t); return; }
+    if (hayVoz) { ultimaVoz = t; vozMs += dt; }
+    if (t - ultimaVoz >= silencioMs || t - inicioSeg >= maxMs) cortar();
+  }
+
+  async function iniciar() {
+    if (activo) return;
+    mime = mimeCompatible();
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: false });
+    } catch (e) {
+      throw new Error(e.name === 'NotAllowedError' ? 'Permiso de micrófono denegado.' : e.name === 'NotFoundError' ? 'No se encontró un micrófono.' : `No se pudo abrir el micrófono (${e.name}).`);
+    }
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    analizador = ctx.createAnalyser(); analizador.fftSize = 1024;
+    ctx.createMediaStreamSource(stream).connect(analizador);
+    activo = true; pausado = false; ruido = []; calibrandoHasta = performance.now() + calibracionMs; ultimoCuadro = 0;
+    estado('calibrando');
+    cuadro();
+  }
+
+  function pausar() { pausado = true; cortar(true); estado('pausa'); }
+  function reanudar() { if (!activo) return; pausado = false; estado('escuchando'); }
+
+  function detener() {
+    activo = false; cancelAnimationFrame(raf);
+    if (rec && rec.state === 'recording') { rec.descartar = true; rec.stop(); }
+    rec = null;
+    stream?.getTracks().forEach(t => t.stop());
+    ctx?.close().catch(() => {});
+    stream = null; ctx = null; analizador = null;
+    estado('apagado');
+  }
+
+  return { iniciar, pausar, reanudar, detener, activo: () => activo, umbral: () => umbral };
+}

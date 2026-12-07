@@ -160,24 +160,26 @@
           <h2 id="t-voz">Control por voz</h2>
           <span id="voz-estado" class="estado-ctrl" data-estado="DESARMADO">DESARMADO</span>
         </div>
-        <p class="nota mt-0">Di una orden corta, por ejemplo «avanza un poco» o «gira la cabina a la izquierda». La IA propone el comando y tú lo confirmas.</p>
+        <p class="nota mt-0">Activa la escucha una vez y habla con normalidad: «avanza un poco», «gira la cabina a la izquierda». Te preguntaré si lo hago y respondes «sí» o «no». «Detente» funciona al instante.</p>
 
-        <div class="microfono">
-          <button id="voz-grabar" class="mic" type="button" aria-describedby="voz-privacidad">
+        <div class="asistente">
+          <button id="voz-escucha" class="orbe" type="button" aria-pressed="false" aria-describedby="voz-privacidad">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8"/></svg>
-            <span>Grabar</span>
+            <span id="voz-escucha-txt">Activar escucha</span>
           </button>
           <div class="onda-caja">
             <canvas id="voz-onda" class="onda" aria-hidden="true"></canvas>
-            <span id="voz-tiempo" class="tiempo">0.0 / 8 s</span>
+            <span id="voz-tiempo" class="tiempo">—</span>
           </div>
         </div>
+        <p id="voz-burbuja" class="burbuja" role="status" aria-live="polite">Pulsa «Activar escucha» para empezar.</p>
+
         <div class="fila-btn tres">
-          <button id="voz-finalizar" class="key go" type="button" disabled><span>Finalizar</span></button>
           <button id="voz-cancelar" class="key" type="button" disabled><span>Cancelar</span></button>
           <label class="sel-ia"><span class="visually-hidden">Proveedor de IA</span><select id="voz-proveedor" class="form-select form-select-sm" aria-label="Proveedor de IA"></select></label>
         </div>
-        <p id="voz-privacidad" class="nota">🔒 Tu voz se envía al proveedor externo elegido (Google o Groq) solo para interpretarla; no se guarda. No grabes a otras personas.</p>
+        <label class="interruptor"><input type="checkbox" role="switch" id="sw-voz-hablar" checked><span class="riel" aria-hidden="true"></span><span>Responder en voz alta</span></label>
+        <p id="voz-privacidad" class="nota">🔒 Mientras la escucha está activa, cada frase que digas se envía al proveedor externo elegido (Google o Groq) para interpretarla; no se guarda. No la dejes activa cerca de otras personas.</p>
 
         <div class="segmento" role="group" aria-label="Modo de envío por voz">
           <button type="button" data-voz-modo="local" aria-pressed="true">Simulación local</button>
@@ -192,7 +194,7 @@
             <div class="res-fila"><span>Acción</span><strong id="voz-accion">—</strong></div>
             <div class="res-fila"><span>Duración</span><strong id="voz-duracion">—</strong></div>
           </div>
-          <button id="voz-confirmar" class="confirmar" type="button" disabled>Confirmar y ejecutar</button>
+          <button id="voz-confirmar" class="confirmar" type="button" disabled>Confirmar (o di «sí»)</button>
         </div>
 
         <div class="fila-btn">
@@ -202,6 +204,15 @@
           </button>
           <button id="voz-rearme" class="key rearme" type="button" hidden><span>Rearmar</span></button>
         </div>
+
+        <details class="texto-prueba manual">
+          <summary>Modo manual (Grabar / Finalizar)</summary>
+          <p class="nota">Por si prefieres grabar a mano una sola orden. Apaga la escucha continua para usarlo.</p>
+          <div class="fila-btn tres">
+            <button id="voz-grabar" class="key" type="button"><span>● Grabar</span></button>
+            <button id="voz-finalizar" class="key go" type="button" disabled><span>Finalizar</span></button>
+          </div>
+        </details>
 
         <details id="voz-texto-panel" class="texto-prueba">
           <summary>Entrada de texto de prueba (sin micrófono)</summary>

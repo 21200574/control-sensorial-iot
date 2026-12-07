@@ -23,7 +23,7 @@ practica-5-2-sensores-iot/
 │   └── docs/
 └── backend/                  servicio auxiliar FastAPI de IA (no se publica en Pages; va en el EC2)
     ├── main.py · providers.py · schemas.py · requirements.txt · .env.example · README.md
-    └── tests/                (pytest) 40 pruebas
+    └── tests/                (pytest) 55 pruebas
 ```
 SOLID: cada módulo tiene una responsabilidad (SRP); los motores reciben la configuración y los umbrales sin cambiar su código (OCP); el controlador depende de un `enviar()` inyectado, no del cliente REST (DIP).
 
@@ -47,7 +47,7 @@ Teléfono usado: _______ · Navegador: _______ · Permisos: _______
 ## Ejecutar
 - **Interfaz en la computadora**: Live Server o `python -m http.server 8080` y abre `http://localhost:8080`. Sin sensores, abre «Simulador de escritorio» (solo modo local, claramente identificado).
 - **Sensores reales**: abre la URL **HTTPS de GitHub Pages en el teléfono** (los sensores no funcionan en `http://`).
-- **Pruebas**: `npm test` (57 pruebas de JavaScript) y `python -m pytest -q backend/tests` (40 pruebas del servicio de IA).
+- **Pruebas**: `npm test` (57 pruebas de JavaScript) y `python -m pytest -q backend/tests` (55 pruebas del servicio de IA).
 
 ## Uso
 1. **Iniciar sesión** (administrador o cliente). Se carga el catálogo real y se conecta el WSS.
@@ -70,10 +70,11 @@ Ver `assets/docs/SEGURIDAD.md`. Un evento WSS indica que la API registró y difu
 
 ## Página Voz · IA (práctica 5.3)
 1. Inicia sesión (la sesión es la misma para las dos páginas) y abre la pestaña **Voz · IA**.
-2. Elige el proveedor (Gemini, Groq o «Prueba sin IA» para texto) y pulsa **Grabar**; di una orden corta y pulsa **Finalizar** (se corta sola a los 8 s).
-3. Revisa la **instrucción reconocida** y el **código real propuesto**; pulsa **Confirmar y ejecutar**. En simulación local no se envía nada; con **Envío real** se manda `POST /movimiento`, el movimiento dura 0.5–1 s y luego se envía DETENER.
-4. **DETENER** (o Esc) es directo, sin IA. Se rechazan sin mover nada: negaciones, órdenes múltiples, ambigüedad, conversación, silencio y códigos inventados.
-5. Sin micrófono o con el permiso negado, usa la **entrada de texto de prueba** (identificada).
+2. Elige el proveedor y pulsa **Activar escucha** una sola vez (modo conversación, como un asistente de voz). La app mide el ruido del lugar, detecta sola cuándo empiezas y terminas de hablar (máx. 8 s por frase) y envía cada frase.
+3. La app responde en voz alta «¿Avanzar? Di sí o no». Di **«sí»** para ejecutar o **«no»** para cancelar (también hay botón **Confirmar**). Una frase distinta se toma como orden nueva. «Detente» se ejecuta al instante, sin preguntar.
+4. En simulación local no se envía nada; con **Envío real** se manda `POST /movimiento`, el movimiento dura 0.5–1 s y luego se envía DETENER.
+5. **DETENER** (o Esc) es directo, sin IA. Se rechazan sin mover nada: negaciones, órdenes múltiples, ambigüedad, conversación, silencio y códigos inventados.
+6. «Modo manual» conserva los botones **Grabar / Finalizar**; sin micrófono o con el permiso negado, usa la **entrada de texto de prueba** (identificada).
 Estados: DESARMADO · GRABANDO · INTERPRETANDO · PROPUESTA · CONFIRMADO · ERROR. Tu voz se envía al proveedor externo elegido y no se guarda. Tabla de frases: `assets/docs/VOZ.md`. Servicio de IA: `backend/README.md`.
 
 ## Integración futura con CONTROL

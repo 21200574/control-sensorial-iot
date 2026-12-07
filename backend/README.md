@@ -5,6 +5,7 @@ Servicio **separado** de las 21 APIs. Solo interpreta la voz y devuelve una **pr
 | Ruta (nueva, propuesta) | Qué hace |
 |---|---|
 | `POST /voice/interpret` | multipart: `proveedor` (gemini, groq o reglas), `audio` (≤ 2 MB, ≤ 8 s) o `texto` de prueba, `duracion_ms`. Requiere `Authorization: Bearer <token>`. Devuelve `{valido, transcripcion, codigo, duracion_ms, motivo}` |
+| `POST /voice/confirm` | mismo formato; solo transcribe el «sí» / «no» y lo clasifica con reglas fijas → `{transcripcion, respuesta: "si"\|"no"\|"otro"}`. No ejecuta nada |
 | `GET /voice/salud` | qué proveedores están configurados (sin mostrar claves) |
 
 Errores: 401 sesión inválida · 413 audio > 2 MB · 415 formato no permitido · 422 datos inválidos · **429 cuota agotada o límite por usuario** · 502 JSON inválido del modelo · 503 proveedor sin configurar · 504 la IA tardó demasiado.
@@ -45,5 +46,5 @@ En el proxy inverso que ya sirve `https://iot.leonardoalvarezperez.com`, envía 
 
 ## 5. Pruebas
 ```bash
-python -m pytest -q backend/tests     # 40 pruebas: JSON sintético, catálogo, negaciones, órdenes múltiples
+python -m pytest -q backend/tests     # 55 pruebas: JSON sintético, catálogo, negaciones, órdenes múltiples, «sí»/«no»
 ```

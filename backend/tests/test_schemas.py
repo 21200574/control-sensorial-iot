@@ -80,3 +80,16 @@ def test_reglas_frases_ejemplo(frase, codigo):
 @pytest.mark.parametrize("frase", ["hola, ¿cómo estás?", "avanza y gira a la izquierda", "no avances", "", "eh..."])
 def test_reglas_rechazos(frase):
     assert not validar_propuesta(ReglasProveedor().interpretar(None, None, frase, CAT), CAT).valido
+
+
+from schemas import clasificar_confirmacion
+
+
+@pytest.mark.parametrize("frase,esperado", [
+    ("Sí", "si"), ("sí, hazlo", "si"), ("dale", "si"), ("Confirmo.", "si"), ("ok", "si"),
+    ("No", "no"), ("cancela", "no"), ("mejor no", "no"), ("olvídalo", "no"), ("detente", "no"),
+    ("gira a la izquierda", "otro"), ("", "otro"), ("eh...", "otro"), (None, "otro"),
+    ("sí pero primero quiero que gires la cabina a la derecha despacio", "otro"),
+])
+def test_confirmacion_por_voz(frase, esperado):
+    assert clasificar_confirmacion(frase).respuesta == esperado
