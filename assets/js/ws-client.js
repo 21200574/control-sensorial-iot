@@ -1,6 +1,6 @@
 // Cliente WebSocket (WSS): open/message/error/close, reconexión con espera creciente y límite.
 // El navegador no puede enviar encabezados: el token viaja como subprotocolo «auth.<base64url>».
-import { CONFIG } from './config.js';
+import { CONFIG } from './config.js?v=18';
 
 const b64url = s => btoa(String.fromCharCode(...new TextEncoder().encode(s)))
   .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');

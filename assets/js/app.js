@@ -1,15 +1,15 @@
 // Orquestación: sensores → motores (orientación y sacudidas) → controlador → REST/WSS → interfaz.
-import { CONFIG, ETIQUETA, GESTO_TEXTO } from './config.js';
-import { crearSensores, disponibilidad } from './sensor-manager.js';
-import { calibrar, relativa, filtrar, clasificar, muestraValida, pantallaValida } from './orientation-engine.js';
-import { paso, ESTADO_INICIAL, aceleracionLineal, proyectarVertical, validarGravedad, filaVertical } from './shake-engine.js';
-import { crearControlador, ESTADOS } from './command-controller.js';
-import * as api from './api-client.js';
-import { crearWs, resumirEvento } from './ws-client.js';
-import * as ui from './ui.js';
-import { bus, contexto } from './compartido.js';
-import { iniciarNav } from './nav.js';
-import { gemelo, montar as montarGemelo } from './gemelo.js';
+import { CONFIG, ETIQUETA, GESTO_TEXTO } from './config.js?v=18';
+import { crearSensores, disponibilidad } from './sensor-manager.js?v=18';
+import { calibrar, relativa, filtrar, clasificar, muestraValida, pantallaValida } from './orientation-engine.js?v=18';
+import { paso, ESTADO_INICIAL, aceleracionLineal, proyectarVertical, validarGravedad, filaVertical } from './shake-engine.js?v=18';
+import { crearControlador, ESTADOS } from './command-controller.js?v=18';
+import * as api from './api-client.js?v=18';
+import { crearWs, resumirEvento } from './ws-client.js?v=18';
+import * as ui from './ui.js?v=18';
+import { bus, contexto } from './compartido.js?v=18';
+import { iniciarNav } from './nav.js?v=18';
+import { gemelo, montar as montarGemelo } from './gemelo.js?v=18';
 
 const $ = id => document.getElementById(id);
 const cfg = structuredClone(CONFIG);          // los ajustes de la interfaz cambian esta copia
@@ -449,4 +449,4 @@ ui.log('Aplicación lista. Inicia desarmada y en modo local. Las lecturas no sal
 
 iniciarNav();
 montarGemelo($('gemelo-slot')).then(() => ui.log('Gemelo digital 3D cargado.', 'ok')).catch(e => ui.log(`No se pudo cargar el gemelo 3D: ${e.message}`, 'mal'));
-import('./ia/voz-app.js').catch(e => ui.log(`No se pudo cargar la página de voz: ${e.message}`, 'mal'));
+import('./ia/voz-app.js?v=18').catch(e => ui.log(`No se pudo cargar la página de voz: ${e.message}`, 'mal'));

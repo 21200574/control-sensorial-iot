@@ -4,17 +4,17 @@
 //   → responde en voz alta → vuelve a esperar su nombre.
 // «Alto» / «detente» detiene al instante sin decir el nombre y sin IA.
 // Reutiliza la sesión, el catálogo, el envío REST y el WebSocket de la página sensorial (compartido.js).
-import { CONFIG, ACCION_CODIGO } from '../config.js';
-import { bus, contexto } from '../compartido.js';
-import { crearGrabadora, crearEscuchaContinua, disponibilidadAudio } from './audio-manager.js';
-import { crearClienteIA } from './ai-client.js';
-import { crearControladorVoz, ESTADOS_VOZ, normalizarCodigo } from './voice-controller.js';
+import { CONFIG, ACCION_CODIGO } from '../config.js?v=18';
+import { bus, contexto } from '../compartido.js?v=18';
+import { crearGrabadora, crearEscuchaContinua, disponibilidadAudio } from './audio-manager.js?v=18';
+import { crearClienteIA } from './ai-client.js?v=18';
+import { crearControladorVoz, ESTADOS_VOZ, normalizarCodigo } from './voice-controller.js?v=18';
 import {
   crearDespertador, crearReconocedorNavegador, reconocimientoDisponible,
   buscarNombre, esParada, normalizarTexto, ESTADOS_DESP,
-} from './despertador.js';
-import { chip, log } from '../ui.js';
-import { gemelo } from '../gemelo.js';
+} from './despertador.js?v=18';
+import { chip, log } from '../ui.js?v=18';
+import { gemelo } from '../gemelo.js?v=18';
 
 const $ = id => document.getElementById(id);
 const IA = CONFIG.IA;

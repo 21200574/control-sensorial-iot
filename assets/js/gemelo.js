@@ -1,8 +1,8 @@
 // Gemelo digital 3D (práctica 5.4) compartido por las páginas Sensorial y Voz · IA.
 // Modo local (simulación): el modelo repite cada comando simulado. Envío real: el modelo se mueve
 // solo con los eventos WSS válidos de la unidad (pose estimada, sin sensores en la excavadora).
-import { bus, contexto } from './compartido.js';
-import { CONFIG } from './config.js';
+import { bus, contexto } from './compartido.js?v=18';
+import { CONFIG } from './config.js?v=18';
 
 // Clave de la app → nombre del comando en la base de datos.
 const NOMBRE = {
