@@ -1,8 +1,8 @@
 // Gemelo digital 3D (práctica 5.4) compartido por las páginas Sensorial y Voz · IA.
 // Modo local (simulación): el modelo repite cada comando simulado. Envío real: el modelo se mueve
 // solo con los eventos WSS válidos de la unidad (pose estimada, sin sensores en la excavadora).
-import { bus, contexto } from './compartido.js?v=20';
-import { CONFIG } from './config.js?v=20';
+import { bus, contexto } from './compartido.js?v=21';
+import { CONFIG } from './config.js?v=21';
 
 // Clave de la app → nombre del comando en la base de datos.
 const NOMBRE = {
@@ -49,7 +49,7 @@ bus.on('pagina', () => g?.usarDemo('cambio de página'));
 bus.on('sesion', u => { if (!u) g?.usarDemo('sesión cerrada'); });
 
 export async function montar(contenedor) {
-  const { montarGemelo } = await import('./twin/mini-gemelo.js?v=20');
+  const { montarGemelo } = await import('./twin/mini-gemelo.js?v=21');
   g = await montarGemelo({ contenedor, idVehiculo: () => CONFIG.VEHICLE_ID, nombrePorId });
   return g;
 }

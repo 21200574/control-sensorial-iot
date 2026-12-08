@@ -2,16 +2,16 @@
 //   cámara → MediaPipe → motor de gestos → controlador → REST/WSS → interfaz.
 // No abre otra sesión ni otro WebSocket: reutiliza la sesión, el catálogo, el envío REST y el WSS
 // de la página sensorial (compartido.js). La cámara solo se abre en esta página y se cierra al salir.
-import { CONFIG, ETIQUETA } from './config-gestos.js?v=20';
-import { crearCamara, compatible } from './camera.js?v=20';
-import { crearRastreador, CONEXIONES } from './hand-tracker.js?v=20';
-import { calibrar, clasificarMano } from './gesture-engine.js?v=20';
-import { crearControlador, ESTADOS } from './command-controller.js?v=20';
-import * as ui from './ui-gestos.js?v=20';
-import { chip, log } from '../ui.js?v=20';
-import { bus, contexto } from '../compartido.js?v=20';
-import { resumirEvento } from '../ws-client.js?v=20';
-import { gemelo } from '../gemelo.js?v=20';
+import { CONFIG, ETIQUETA } from './config-gestos.js?v=21';
+import { crearCamara, compatible } from './camera.js?v=21';
+import { crearRastreador, CONEXIONES } from './hand-tracker.js?v=21';
+import { calibrar, clasificarMano } from './gesture-engine.js?v=21';
+import { crearControlador, ESTADOS } from './command-controller.js?v=21';
+import * as ui from './ui-gestos.js?v=21';
+import { chip, log } from '../ui.js?v=21';
+import { bus, contexto } from '../compartido.js?v=21';
+import { resumirEvento } from '../ws-client.js?v=21';
+import { gemelo } from '../gemelo.js?v=21';
 
 // Las claves de Control Gestual se traducen a las del catálogo de Control Sensorial
 // (mismos comandos reales; solo cambia el nombre interno).

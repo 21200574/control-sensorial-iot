@@ -435,3 +435,6 @@ body[data-escucha=ocupado] .orbe svg{color:var(--warn)}
 }
 /* Con tres páginas, la navegación cabe mejor en el teléfono */
 @media (max-width:640px){.nav-vistas a{padding:0 .5rem}}
+/* En teléfono el desenfoque del panel convertía a DETENER en «fijo dentro del panel» y tapaba los
+   interruptores. Sin desenfoque, DETENER queda fijo abajo de la pantalla como se quiere. */
+@media (max-width:900px){.panel{backdrop-filter:none;-webkit-backdrop-filter:none}}

@@ -1,6 +1,6 @@
 // Navegación entre páginas por hash (#sensorial, #gestos, #ia), igual que en Control IoT.
 // Al cambiar de página se avisa por el bus: cada página detiene lo suyo (STOP al cambiar de fuente).
-import { bus, contexto } from './compartido.js?v=20';
+import { bus, contexto } from './compartido.js?v=21';
 
 const PAGINAS = ['sensorial', 'gestos', 'ia'];
 const TITULOS = { sensorial: 'Control Sensorial IoT', gestos: 'Control por gestos · Control Sensorial IoT', ia: 'Control por voz · Control Sensorial IoT' };

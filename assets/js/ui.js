@@ -4,6 +4,7 @@ const fmt = (v, d = 1) => (typeof v === 'number' && Number.isFinite(v) ? v.toFix
 
 export function chip(id, estado, texto) {
   const el = $(id);
+  if (!el) return;                                  // pastilla que no existe en esta página
   el.dataset.estado = estado;                       // ok | mal | aviso | inactivo
   el.querySelector('.valor').textContent = texto;
 }
